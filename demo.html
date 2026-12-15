@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b0f16" media="(prefers-color-scheme: dark)" />
+
+  <!-- Primary SEO -->
+  <title>Free Website Demo — SimplerTools</title>
+  <meta name="description" content="Request a free homepage demo from SimplerTools. Tell us about your business and we'll build a demo of your new website — no payment, no obligation.">
+  <meta name="keywords" content="SimplerTools, free website demo, small business website, local business website, website services">
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://simplertools.net/demo.html">
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="Free Website Demo — SimplerTools">
+  <meta property="og:description" content="Tell us about your business and we'll build a free demo of your homepage. No payment, no obligation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://simplertools.net/demo.html">
+  <meta property="og:image" content="https://simplertools.net/og-image.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Website Demo — SimplerTools">
+  <meta name="twitter:description" content="Tell us about your business and we'll build a free demo of your homepage. No payment, no obligation.">
+  <meta name="twitter:image" content="https://simplertools.net/og-image.png">
+
+  <!-- AI Crawler Metadata -->
+  <meta name="ai-tool" content="SimplerTools Free Website Demo">
+  <meta name="ai-category" content="Website Services">
+  <meta name="ai-description" content="Request a free homepage demo from SimplerTools. Simple, fast websites for small local businesses. No lock-in — you own your domain and your site.">
+  <meta name="ai-content" content="free demo, website design, small business, local business">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Free Website Demo — SimplerTools",
+    "url": "https://simplertools.net/demo.html",
+    "description": "Request a free homepage demo from SimplerTools. Tell us about your business and we'll build a demo of your new website — no payment, no obligation.",
+    "isPartOf": { "@type": "WebSite", "name": "SimplerTools", "url": "https://simplertools.net/" },
+    "mainEntity": {
+      "@type": "Service",
+      "name": "SimplerTools Free Homepage Demo",
+      "provider": { "@type": "Organization", "name": "SimplerTools", "url": "https://simplertools.net/" },
+      "serviceType": "Free website demo for small businesses",
+      "offers": { "@type": "Offer", "name": "Free Homepage Demo", "price": "0", "priceCurrency": "USD" }
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/png" href="site_icon.png" />
+  <link rel="shortcut icon" type="image/png" href="site_icon.png" />
+  <link rel="apple-touch-icon" href="site_icon.png" />
+
+  <!-- Inline no-flash theme init: applies saved theme before first paint -->
+  <script>
+    (function () {
+      var m = localStorage.getItem("simplertools-color-scheme");
+      if (m === "light" || m === "dark") {
+        document.documentElement.setAttribute("data-theme", m);
+      }
+    })();
+  </script>
+  <style>
+    a.glass-btn{ text-decoration: none; }
+    .demo-note{ color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+  </style>
+</head>
+
+<body>
+  <!-- Header, nav drawer, and footer are injected by script.js (same as the tools pages) -->
+
+  <main id="main">
+    <section class="hero container">
+      <p class="hero-eyebrow">Website services by SimplerTools</p>
+      <h1>Request your free demo.</h1>
+      <p class="hero-sub">Tell us a little about your business and we'll build a demo of your homepage from your public information — before you pay anything. If you don't like it, you owe nothing. No sales call unless you ask for one.</p>
+    </section>
+
+    <section class="tools-hub container">
+      <div class="tool-section">
+        <h2>About your business</h2>
+        <p class="demo-note" style="margin-top:0;">Fields marked optional can be left blank. When you press the button, your mail app will open with everything filled in as an email to us — just press send there.</p>
+
+        <form id="demo-form">
+          <div class="glass-input-row">
+            <div class="glass-input">
+              <label for="f-business">Business name *</label>
+              <input id="f-business" name="business" type="text" required autocomplete="organization" />
+            </div>
+            <div class="glass-input">
+              <label for="f-contact">Your name *</label>
+              <input id="f-contact" name="contact" type="text" required autocomplete="name" />
+            </div>
+          </div>
+
+          <div class="glass-input-row">
+            <div class="glass-input">
+              <label for="f-email">Email *</label>
+              <input id="f-email" name="email" type="email" required autocomplete="email" />
+            </div>
+            <div class="glass-input">
+              <label for="f-phone">Phone (optional)</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="glass-input-row">
+            <div class="glass-input">
+              <label for="f-city">City / town *</label>
+              <input id="f-city" name="city" type="text" required autocomplete="address-level2" />
+            </div>
+            <div class="glass-input">
+              <label for="f-type">Type of business *</label>
+              <input id="f-type" name="type" type="text" required placeholder="e.g. lawn care, bakery, auto repair" />
+            </div>
+          </div>
+
+          <div class="glass-input-row">
+            <div class="glass-input">
+              <label for="f-current">Current website, if you have one (optional)</label>
+              <input id="f-current" name="current" type="text" inputmode="url" placeholder="e.g. yourbusiness.com" />
+            </div>
+            <div class="glass-input">
+              <label for="f-need">What do you need?</label>
+              <select id="f-need" name="need">
+                <option value="A brand-new website">A brand-new website</option>
+                <option value="A refresh of my current website">A refresh of my current website</option>
+                <option value="Not sure yet">Not sure yet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="glass-input-row">
+            <div class="glass-input">
+              <label for="f-message">Anything else we should know? (optional)</label>
+              <textarea id="f-message" name="message" rows="4"></textarea>
+            </div>
+          </div>
+
+          <button class="glass-btn" type="submit">Send my demo request</button>
+        </form>
+
+        <p id="sent-note" class="demo-note" hidden style="margin-bottom:0;">Your mail app should have opened with your request addressed to us — just press send there. If nothing opened, email us directly at <a href="mailto:contact@simplertools.net?subject=Free%20demo%20request">contact@simplertools.net</a> and tell us your business name, where you are, and what you do.</p>
+      </div>
+
+      <div class="tool-section" style="margin-top:1rem;">
+        <h2>Prefer plain email?</h2>
+        <p class="demo-note" style="margin:0;">Write to us at <a href="mailto:contact@simplertools.net?subject=Free%20demo%20request">contact@simplertools.net</a> with "Free demo" in the subject line — include your business name, where you are, and what you do. We typically respond within 1–2 business days. Curious about prices first? See the <a href="websites.html">website services packages</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script>window.SITE_BASE = "";</script>
+  <script>window.PAGE_TAGLINE = "Websites that just work";</script>
+  <script src="script.js"></script>
+
+  <!-- Demo request form: no form backend on this static site yet, so the form
+       composes a pre-addressed email in the visitor's own mail app. -->
+  <script>
+    (function () {
+      var form = document.getElementById("demo-form");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        function v(id) { return document.getElementById(id).value.trim(); }
+        var business = v("f-business");
+        var lines = [
+          "Business name: " + business,
+          "Contact name: " + v("f-contact"),
+          "Email: " + v("f-email"),
+          "Phone: " + (v("f-phone") || "(not provided)"),
+          "City / town: " + v("f-city"),
+          "Type of business: " + v("f-type"),
+          "Current website: " + (v("f-current") || "(none)"),
+          "What they need: " + v("f-need"),
+          "",
+          "Message:",
+          v("f-message") || "(none)"
+        ];
+        var subject = "Free demo request — " + business;
+        var href = "mailto:contact@simplertools.net"
+          + "?subject=" + encodeURIComponent(subject)
+          + "&body=" + encodeURIComponent(lines.join("\n"));
+        document.getElementById("sent-note").hidden = false;
+        window.location.href = href;
+      });
+    })();
+  </script>
+</body>
+</html>
