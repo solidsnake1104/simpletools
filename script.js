@@ -127,8 +127,8 @@ SimplerTools.escapeHtml = function (value) {
   ];
 
   var SITE_LINKS = [
-    { name: "About", slug: "about.html" },
     { name: "Empower — Online Presence", slug: "empower/" },
+    { name: "About", slug: "about.html" },
     { name: "Contact", slug: "contact.html" },
     { name: "Privacy Policy", slug: "privacy.html" }
   ];
@@ -138,7 +138,7 @@ SimplerTools.escapeHtml = function (value) {
   //   window.SITE_BASE     "" on root-level pages, "../" inside /tools/.
   //   window.PAGE_TAGLINE  short line shown next to the logo in the header.
   var base = typeof window.SITE_BASE === "string" ? window.SITE_BASE : "";
-  var tagline = typeof window.PAGE_TAGLINE === "string" ? window.PAGE_TAGLINE : "Select a tool to get started";
+  var tagline = typeof window.PAGE_TAGLINE === "string" ? window.PAGE_TAGLINE : "Simple tools that just work.";
   var atRoot = base === "";
 
   function toolHref(slug) {
@@ -181,8 +181,7 @@ SimplerTools.escapeHtml = function (value) {
       base +
       'index.html" class="logo-link">' +
       '<img src="' +
-      base +
-      'logo_transparent.png" alt="SimplerTools logo" class="site-logo" />' +
+      'https://simplertools.net/logo_transparent.png" alt="SimplerTools logo" class="site-logo" />' +
       "</a>" +
       '<p class="tagline">' +
       tagline +
@@ -243,7 +242,7 @@ SimplerTools.escapeHtml = function (value) {
       '<footer class="site-footer">' +
       '<div class="container">' +
       '<div class="footer-content">' +
-      '<p>&copy; <span id="year"></span> SimplerTools &bull; Small apps, big impact.</p>' +
+      '<p>&copy; <span id="year"></span> SimplerTools &bull; Simple tools that just work.</p>' +
       '<nav class="footer-links">' +
       SITE_LINKS.map(function (item) {
         return '<a href="' + siteHref(item.slug) + '">' + item.name + "</a>";
@@ -723,8 +722,8 @@ async function trimLargeFileWithFFmpeg(file, start, end) {
 
     wavesurfer = WaveSurfer.create({
       container: "#waveform",
-      waveColor: "#7aaaff",
-      progressColor: "#4a6cff",
+      waveColor: "#FFB59D",
+      progressColor: "#E4571D",
       height: 120
     });
 

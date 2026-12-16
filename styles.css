@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 /* =========================================================
    SimplerTools — Design System
    Light / Dark (system + manual override), mobile-first
@@ -7,39 +8,39 @@
 :root{
   color-scheme: light;
 
-  --bg: #f6f7f9;
-  --bg-raised: #ffffff;
-  --text: #12181f;
-  --muted: #5b6674;
-  --border: rgba(18,24,31,0.10);
-  --border-strong: rgba(18,24,31,0.18);
+  --bg: #F4F5F7;
+  --bg-raised: #FFFFFF;
+  --text: #131720;
+  --muted: #68707F;
+  --border: #DDE1E7;
+  --border-strong: #C6CCD6;
 
-  --surface: rgba(18,24,31,0.045);
-  --surface-hover: rgba(18,24,31,0.08);
-  --surface-active: rgba(18,24,31,0.12);
+  --surface: #F8F9FA;
+  --surface-hover: #ECEEF1;
+  --surface-active: #E2E6EC;
 
-  --accent: #2f6bed;
-  --accent-text: #ffffff;
-  --accent-2: #f97316;
+  --accent: #E4571D;
+  --accent-text: #FFFFFF;
+  --accent-2: #0E7C6B;
 
   --danger: #dc2626;
   --danger-surface: rgba(220,38,38,0.10);
 
-  --focus: #2f6bed;
+  --focus: #E4571D;
 
-  --cat-pdf: #2f6bed;
-  --cat-image: #f97316;
-  --cat-audio: #0d9488;
-  --cat-video: #7c3aed;
-  --cat-qr: #16a34a;
-  --cat-text: #db2777;
+  --cat-pdf: #0E7C6B;
+  --cat-image: #E4571D;
+  --cat-audio: #9A6B00;
+  --cat-video: #C24312;
+  --cat-qr: #0E7C6B;
+  --cat-text: #3D4656;
 
-  --shadow-sm: 0 1px 2px rgba(18,24,31,0.06);
-  --shadow-md: 0 8px 24px rgba(18,24,31,0.08);
-  --shadow-lg: 0 16px 40px rgba(18,24,31,0.14);
+  --shadow-sm: 0 1px 2px rgba(19,23,32,.06);
+  --shadow-md: 0 1px 2px rgba(19,23,32,.06),0 12px 32px -12px rgba(19,23,32,.18);
+  --shadow-lg: 0 2px 4px rgba(19,23,32,.06),0 20px 44px -12px rgba(19,23,32,.22);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
   --radius-lg: 18px;
 
   --header-h: 64px;
@@ -49,32 +50,32 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]):not([data-theme="dark"]){
     color-scheme: dark;
-    --bg: #0b0f16;
-    --bg-raised: #131a24;
-    --text: #eaf0f7;
-    --muted: #93a1b5;
-    --border: rgba(255,255,255,0.09);
-    --border-strong: rgba(255,255,255,0.16);
+    --bg: #0E1116;
+    --bg-raised: #171C24;
+    --text: #EEF1F5;
+    --muted: #8E99A9;
+    --border: #2A313D;
+    --border-strong: #3A4352;
 
-    --surface: rgba(255,255,255,0.05);
-    --surface-hover: rgba(255,255,255,0.09);
-    --surface-active: rgba(255,255,255,0.13);
+    --surface: #1C222C;
+    --surface-hover: #232B37;
+    --surface-active: #2A313D;
 
-    --accent: #6d9bff;
-    --accent-text: #071022;
-    --accent-2: #fb923c;
+    --accent: #FF7A3C;
+    --accent-text: #131720;
+    --accent-2: #3EC9B0;
 
     --danger: #f87171;
     --danger-surface: rgba(248,113,113,0.14);
 
-    --focus: #6d9bff;
+    --focus: #FF7A3C;
 
-    --cat-pdf: #6d9bff;
-    --cat-image: #fb923c;
-    --cat-audio: #2dd4bf;
-    --cat-video: #a78bfa;
-    --cat-qr: #4ade80;
-    --cat-text: #f472b6;
+    --cat-pdf: #3EC9B0;
+    --cat-image: #FF7A3C;
+    --cat-audio: #F2C14E;
+    --cat-video: #FF7A3C;
+    --cat-qr: #3EC9B0;
+    --cat-text: #C3CBD6;
 
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
     --shadow-md: 0 8px 24px rgba(0,0,0,0.35);
@@ -85,32 +86,32 @@
 /* Manual override, wins regardless of system setting */
 :root[data-theme="dark"]{
   color-scheme: dark;
-  --bg: #0b0f16;
-  --bg-raised: #131a24;
-  --text: #eaf0f7;
-  --muted: #93a1b5;
-  --border: rgba(255,255,255,0.09);
-  --border-strong: rgba(255,255,255,0.16);
+  --bg: #0E1116;
+  --bg-raised: #171C24;
+  --text: #EEF1F5;
+  --muted: #8E99A9;
+  --border: #2A313D;
+  --border-strong: #3A4352;
 
-  --surface: rgba(255,255,255,0.05);
-  --surface-hover: rgba(255,255,255,0.09);
-  --surface-active: rgba(255,255,255,0.13);
+  --surface: #1C222C;
+  --surface-hover: #232B37;
+  --surface-active: #2A313D;
 
-  --accent: #6d9bff;
-  --accent-text: #071022;
-  --accent-2: #fb923c;
+  --accent: #FF7A3C;
+  --accent-text: #131720;
+  --accent-2: #3EC9B0;
 
   --danger: #f87171;
   --danger-surface: rgba(248,113,113,0.14);
 
-  --focus: #6d9bff;
+  --focus: #FF7A3C;
 
-  --cat-pdf: #6d9bff;
-  --cat-image: #fb923c;
-  --cat-audio: #2dd4bf;
-  --cat-video: #a78bfa;
-  --cat-qr: #4ade80;
-  --cat-text: #f472b6;
+  --cat-pdf: #3EC9B0;
+  --cat-image: #FF7A3C;
+  --cat-audio: #F2C14E;
+  --cat-video: #FF7A3C;
+  --cat-qr: #3EC9B0;
+  --cat-text: #C3CBD6;
   --shadow-md: 0 8px 24px rgba(0,0,0,0.35);
   --shadow-lg: 0 20px 48px rgba(0,0,0,0.5);
 }
@@ -126,7 +127,7 @@ html{ -webkit-text-size-adjust: 100%; }
 
 body{
   margin:0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -139,7 +140,7 @@ img{ max-width:100%; display:block; }
 a{ color: inherit; }
 
 h1,h2,h3{
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: -0.02em;
   font-weight: 800;
   margin: 0;
@@ -442,7 +443,8 @@ body.nav-open{ overflow: hidden; }
   background: var(--accent);
 }
 .hero h1{
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2.5rem, 5.6vw, 3.9rem);
+  font-weight: 900;
   line-height: 1.08;
   max-width: 20ch;
 }
@@ -454,10 +456,63 @@ body.nav-open{ overflow: hidden; }
 }
 
 /* =========================================================
+   EMPOWER BAND (homepage, front and center — Dec 16, 2026)
+   ========================================================= */
+.empower-band{
+  margin-top: 2rem;
+  padding: 2.25rem 2rem 2.4rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 13%, var(--bg-raised)), var(--bg-raised) 62%);
+  box-shadow: var(--shadow-md);
+}
+.empower-band-eyebrow{
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 0.7rem;
+}
+.empower-band-eyebrow .empower-name{
+  color: var(--accent);
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.empower-band h2{
+  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
+  font-weight: 900;
+  line-height: 1.12;
+  max-width: 22ch;
+  margin: 0;
+}
+.empower-band h2 .empower-hl{ color: var(--accent); }
+.empower-band-sub{
+  margin: 0.9rem 0 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+.empower-band-ctas{
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.empower-band-ctas .glass-btn{ text-decoration: none; }
+.empower-band-link{
+  margin-top: 1rem;
+  font-weight: 800;
+  color: var(--accent-2);
+  text-decoration: none;
+}
+.empower-band-link:hover{ text-decoration: underline; }
+
+/* =========================================================
    TOOLS GRID
    ========================================================= */
 .tools-hub{ padding-top: 1rem; padding-bottom: 3.5rem; }
-.section-title{ margin: 0 0 1.25rem; font-size: 1.3rem; }
+.section-title{ margin: 0 0 1.25rem; font-size: 1.55rem; }
 
 .tools-list{
   display:grid;
@@ -643,8 +698,8 @@ body.nav-open{ overflow: hidden; }
 .glass-btn{
   padding: 0.85rem 1.6rem;
   font-size: 1rem;
-  font-weight: 650;
-  border-radius: var(--radius-sm);
+  font-weight: 800;
+  border-radius: 12px;
   border: 1px solid transparent;
   background: var(--accent);
   color: var(--accent-text);
