@@ -128,7 +128,7 @@ SimplerTools.escapeHtml = function (value) {
 
   var SITE_LINKS = [
     { name: "About", slug: "about.html" },
-    { name: "Website Services", slug: "websites.html" },
+    { name: "Empower — Online Presence", slug: "empower/" },
     { name: "Contact", slug: "contact.html" },
     { name: "Privacy Policy", slug: "privacy.html" }
   ];

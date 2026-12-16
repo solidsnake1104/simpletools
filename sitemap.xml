@@ -122,12 +122,6 @@
   </url>
 
   <!-- Website Services -->
-  <url>
-    <loc>https://simplertools.net/websites.html</loc>
-    <lastmod>2026-12-15</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
 
   <!-- Free Website Demo -->
   <url>
@@ -147,10 +141,16 @@
 
   <!-- SimplerTools Empower — Build (preview) -->
   <url>
-    <loc>https://simplertools.net/empower/build</loc>
+    <loc>https://simplertools.net/empower/builder/testing/build</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
+  <url>
+    <loc>https://simplertools.net/empower/builder/testing</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
