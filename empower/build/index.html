@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>SimplerTools Empower — Build Screen Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  :root{
+    --bg:#eef0f3; --canvas:#ffffff; --canvas-border:#dde1e8; --dot:#d9dee7;
+    --panel:#ffffff; --panel-border:#e2e5eb; --ink:#14161a; --muted:#6b7280; --faint:#9aa1af;
+    --accent:#ea580c; --accent-2:#f97316; --accent-soft:#fff1e6; --accent-ink:#9a3412;
+    --surface:#f6f7f9; --surface-2:#eef0f3; --input:#f6f7f9;
+    --green:#15803d; --green-bg:#dcfce7;
+    --shadow:0 24px 60px rgba(20,22,26,.18), 0 4px 16px rgba(20,22,26,.08);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c0e12; --canvas:#16181e; --canvas-border:#262a33; --dot:#23262e;
+      --panel:#191c23; --panel-border:#2a2e38; --ink:#f2f3f5; --muted:#a1a7b3; --faint:#6f7684;
+      --accent:#fb923c; --accent-2:#f97316; --accent-soft:#2e1f12; --accent-ink:#fdba74;
+      --surface:#21242d; --surface-2:#262a35; --input:#21242d;
+      --green:#4ade80; --green-bg:#14291c;
+      --shadow:0 24px 60px rgba(0,0,0,.55), 0 4px 16px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow:hidden}
+  h1,h2,h3,.display{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+  .app{display:flex;flex-direction:column;height:100dvh}
+  .preview-banner{flex:0 0 auto;background:#111827;color:#fff;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.02em;line-height:1.3;padding:7px 12px calc(7px + 0px);z-index:60;box-shadow:inset 0 -1px 0 rgba(255,255,255,.14)}
+  @media (prefers-color-scheme: dark){ .preview-banner{background:#f59e0b;color:#111827;box-shadow:inset 0 -1px 0 rgba(0,0,0,.18)} }
+  /* Top bar — canvas chrome, not a page header */
+  .topbar{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--panel-border);z-index:5}
+  .doc{display:flex;align-items:center;gap:9px;min-width:0}
+  .doc-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 9px;box-shadow:0 0 0 4px var(--green-bg)}
+  .doc b{font-size:14px;letter-spacing:-.01em;white-space:nowrap}
+  .doc span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar-mid{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .seg{display:flex;background:var(--surface);border:1px solid var(--panel-border);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+  .seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .pill{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;border:1px solid var(--panel-border);background:var(--surface);padding:7px 11px;border-radius:999px;white-space:nowrap}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+  .pill.connected .dot{background:var(--green)}
+  .pill.connected{color:var(--green)}
+  .publish{border:0;background:var(--ink);color:var(--panel);font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px;cursor:pointer}
+  @media(max-width:640px){ .doc span,.pill{display:none} .publish{padding:8px 12px} .help-btn{padding:7px 10px;font-size:12px} .seg button{padding:5px 8px;font-size:12px} }
+
+  .stage{position:relative;flex:1;min-height:0}
+  /* Canvas */
+  .canvas-wrap{position:absolute;inset:0;padding:18px 404px 18px 18px;display:flex;flex-direction:column}
+  @media(max-width:900px){ .canvas-wrap{padding:14px} }
+  .canvas{flex:1;min-height:0;background:var(--canvas);border:1px solid var(--canvas-border);border-radius:18px;position:relative;overflow:auto;
+    background-image:radial-gradient(var(--dot) 1.2px, transparent 1.2px);background-size:22px 22px;background-position:center}
+  .canvas.phone{max-width:390px;margin:0 auto;width:100%}
+  .canvas-inner{max-width:560px;margin:0 auto;padding:34px 22px 40px;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+  .empty{text-align:center;padding:30px 10px}
+  .empty-icon{width:64px;height:64px;margin:0 auto 18px;border:2px dashed var(--canvas-border);border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--canvas)}
+  .empty h2{font-size:22px;margin:0 0 8px;letter-spacing:-.02em}
+  .empty p{color:var(--muted);font-size:14.5px;line-height:1.55;margin:0 auto;max-width:380px}
+  .empty .try{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .chip{border:1px solid var(--panel-border);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;padding:9px 13px;border-radius:999px;cursor:pointer;min-height:38px}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .canvas-foot{display:flex;justify-content:space-between;gap:10px;padding-top:10px;font-size:12px;color:var(--muted)}
+  @media(max-width:900px){ .canvas-foot{display:none} }
+
+  /* Building skeleton */
+  .stage-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  .stage-label::after{content:"";flex:1;height:1px;background:var(--canvas-border)}
+  .skel{border:1.5px dashed var(--canvas-border);border-radius:14px;padding:18px;background:color-mix(in srgb, var(--canvas) 88%, var(--surface))}
+  .skel-bar{height:12px;border-radius:6px;background:var(--surface-2);margin-bottom:10px}
+  .skel-bar.w40{width:40%}.skel-bar.w70{width:70%}.skel-bar.w55{width:55%}
+  .skel-row{display:flex;gap:10px;margin-top:14px}
+  .skel-box{flex:1;height:52px;border-radius:10px;background:var(--surface-2);border:1px solid var(--panel-border)}
+  .pulse{animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+  /* Generated tools */
+  .tool{background:var(--canvas);border:1px solid var(--canvas-border);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+  .tool.unpolished{box-shadow:none;border-style:dashed}
+  .tool h2{margin:0 0 4px;font-size:21px;letter-spacing:-.02em}
+  .tool .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .field input,.field select{width:100%;border:1.5px solid var(--panel-border);background:var(--input);color:var(--ink);border-radius:12px;padding:11px 13px;font-size:16px;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--accent)}
+  .tip-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .tip-btns button{flex:1;min-width:58px;border:1.5px solid var(--panel-border);background:var(--input);color:var(--ink);font-weight:700;font-size:14px;padding:10px;border-radius:11px;cursor:pointer}
+  .tip-btns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .result{background:var(--accent-soft);border-radius:14px;padding:16px 18px;margin-top:6px}
+  .result .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:14px;color:var(--accent-ink)}
+  .result .row b{font-size:18px;color:var(--ink)}
+  .result .row.big b{font-size:26px}
+  .big-btn{width:100%;border:0;background:var(--accent);color:#fff;font-weight:800;font-size:15px;padding:13px;border-radius:12px;cursor:pointer}
+  .ghost-btn{border:1.5px solid var(--panel-border);background:transparent;color:var(--ink);font-weight:700;padding:11px 14px;border-radius:12px;cursor:pointer;font-size:14px}
+  .timer-display{font-size:64px;font-weight:800;text-align:center;letter-spacing:-.03em;margin:10px 0 4px}
+  .progress{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:14px 0 18px}
+  .progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s linear}
+  .btn-row{display:flex;gap:9px}.btn-row>*{flex:1}
+  .habit{display:flex;align-items:center;gap:11px;border:1px solid var(--panel-border);border-radius:12px;padding:11px 13px;margin-bottom:9px;background:var(--input)}
+  .habit label{display:flex;align-items:center;gap:11px;flex:1;cursor:pointer;font-size:15px;font-weight:600;min-height:36px}
+  .habit input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+  .habit .streak{font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .habit .del{border:0;background:transparent;color:var(--faint);font-size:18px;cursor:pointer;padding:6px;min-height:36px;min-width:36px}
+  .add-row{display:flex;gap:9px}.add-row input{flex:1;border:1.5px solid var(--panel-border);background:var(--input);color:var(--ink);border-radius:12px;padding:11px 13px;font-size:15px}
+  .add-row button{border:0;background:var(--ink);color:var(--panel);font-weight:700;padding:0 18px;border-radius:12px;cursor:pointer}
+  .field textarea{width:100%;border:1.5px solid var(--panel-border);background:var(--input);color:var(--ink);border-radius:12px;padding:11px 13px;font-size:15px;font-family:inherit;resize:vertical;min-height:110px;outline:none;line-height:1.5}
+  .field textarea:focus{border-color:var(--accent)}
+  .field input[type=range]{padding:0;accent-color:var(--accent);border:0;background:transparent}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .calc-grid button{border:1.5px solid var(--panel-border);background:var(--input);color:var(--ink);font-weight:700;font-size:16px;padding:13px 6px;border-radius:11px;cursor:pointer}
+  .calc-grid button.op{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+  .calc-grid button.eq{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .calc-display{font-size:30px;text-align:right;padding:16px;background:var(--surface);border-radius:12px;min-height:64px;word-break:break-all}
+  .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+  .swatch{height:72px;border-radius:12px;border:1px solid var(--panel-border);position:relative;overflow:hidden;cursor:pointer}
+  .swatch span{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:700;background:rgba(255,255,255,.88);color:#111;padding:4px 2px;text-align:center}
+  .dice-face{font-size:84px;text-align:center;line-height:1;margin:8px 0}
+  .coin-face{width:110px;height:110px;margin:10px auto;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;text-align:center;padding:10px}
+  .item-row{display:flex;align-items:center;gap:10px;border:1px solid var(--panel-border);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--input)}
+  .item-row b{margin-left:auto;white-space:nowrap}
+  .item-row .del{border:0;background:transparent;color:var(--faint);font-size:18px;cursor:pointer;min-width:32px;min-height:32px}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .stat{background:var(--surface);border-radius:12px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .custom-badge{display:inline-flex;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:5px 9px;border-radius:999px;margin-bottom:10px}
+
+  /* Floating panel */
+  .panel{position:absolute;top:14px;right:14px;bottom:14px;width:372px;max-width:calc(100vw - 28px);background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;z-index:10;transition:transform .25s ease, opacity .25s ease}
+  .panel.hidden{transform:translateX(calc(100% + 20px));opacity:0;pointer-events:none}
+  @media(max-width:900px){ .panel{top:auto;height:min(78dvh,720px);left:14px;width:auto} .panel.hidden{transform:translateY(calc(100% + 20px))} }
+  .panel-head{padding:16px 16px 12px;border-bottom:1px solid var(--panel-border)}
+  .panel-head-top{display:flex;align-items:flex-start;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:0 0 38px}
+  .panel-head h2{margin:0;font-size:16px;letter-spacing:-.01em}
+  .panel-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.4}
+  .icon-btn{margin-left:auto;border:1px solid var(--panel-border);background:var(--surface);color:var(--muted);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:16px;flex:0 0 38px}
+  .connect{margin-top:13px;width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--panel-border);background:var(--surface);border-radius:13px;padding:11px 13px;cursor:pointer;color:var(--ink)}
+  .connect b{font-size:13.5px;display:block}
+  .connect span{font-size:12px;color:var(--muted);display:block;line-height:1.35}
+  .connect .cta{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap}
+  .connect.on{border-color:var(--green);background:var(--green-bg)}
+  .connect.on .cta{color:var(--green)}
+
+  .estimator{margin:12px 16px 0;border:1px solid var(--panel-border);border-radius:14px;padding:13px 14px;background:var(--surface);display:none}
+  .estimator.show{display:block}
+  .estimator h3{margin:0 0 9px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .est-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13px}
+  .est-grid div span{display:block;color:var(--muted);font-size:11.5px}
+  .est-grid div b{font-size:14px}
+  .est-note{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--muted);border-top:1px dashed var(--panel-border);padding-top:9px}
+
+  .steps{display:none;margin:12px 16px 0;border:1px solid var(--panel-border);border-radius:14px;padding:12px 14px}
+  .steps.show{display:block}
+  .steps h3{margin:0 0 8px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .step{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:5px 0;color:var(--faint);font-weight:600}
+  .step .ic{width:22px;height:22px;border-radius:50%;border:2px solid var(--panel-border);display:grid;place-items:center;font-size:11px;flex:0 0 22px;background:var(--panel)}
+  .step.active{color:var(--ink)} .step.active .ic{border-color:var(--accent);color:var(--accent)}
+  .step.done{color:var(--muted)} .step.done .ic{background:var(--green);border-color:var(--green);color:#fff}
+
+  .chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:120px}
+  .msg{max-width:88%;font-size:14px;line-height:1.55;padding:11px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+  .msg.bot{background:var(--surface);border:1px solid var(--panel-border);border-bottom-left-radius:5px;align-self:flex-start}
+  .msg.user{background:var(--accent);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+  .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12px;text-align:center;padding:4px 8px}
+  .typing{display:inline-flex;gap:4px;padding:14px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:pulse 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+
+  .composer{border-top:1px solid var(--panel-border);padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .suggest{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+  .suggest button{border:1px solid var(--panel-border);background:var(--panel);color:var(--ink);font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:999px;cursor:pointer;min-height:36px}
+  .suggest button:hover{border-color:var(--accent);color:var(--accent)}
+  .input-row{display:flex;gap:8px;align-items:flex-end}
+  .input-row textarea{flex:1;resize:none;border:1.5px solid var(--panel-border);background:var(--input);color:var(--ink);border-radius:14px;padding:12px 13px;font-size:15px;font-family:inherit;height:44px;max-height:110px;outline:none;line-height:1.35;overflow:hidden}
+  .input-row textarea:focus{border-color:var(--accent)}
+  .mic,.send{width:44px;height:44px;flex:0 0 44px;border-radius:13px;cursor:pointer;display:grid;place-items:center;font-size:17px}
+  .mic{border:1.5px solid var(--panel-border);background:var(--panel);color:var(--ink)}
+  .mic.listening{background:#dc2626;border-color:#dc2626;color:#fff;animation:pulse 1s infinite}
+  .send{border:0;background:var(--accent);color:#fff;font-weight:800}
+  .send:disabled{opacity:.45;cursor:default}
+  .hint{font-size:11.5px;color:var(--faint);margin:9px 2px 0;line-height:1.4}
+
+  .fab{position:absolute;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:9;border:0;background:var(--accent);color:#fff;font-weight:800;font-size:14px;padding:14px 20px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer;display:none;align-items:center;gap:8px;min-height:48px}
+  .fab.show{display:flex}
+  /* Demo credits modal */
+  .modal-backdrop{position:absolute;inset:0;background:rgba(12,14,18,.52);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;z-index:40}
+  .modal-backdrop[hidden]{display:none}
+  .modal{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--panel-border);border-radius:22px;box-shadow:var(--shadow);padding:26px 24px 22px;position:relative;text-align:left}
+  .modal-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:10px;border:1px solid var(--panel-border);background:var(--surface);color:var(--muted);font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .modal-icon{width:52px;height:52px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:24px;margin-bottom:14px}
+  .modal h2{margin:0 36px 8px 0;font-size:21px;line-height:1.2;letter-spacing:-.02em}
+  .modal p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+  .modal p b{color:var(--ink)}
+  .modal-note{background:var(--surface);border:1px solid var(--panel-border);border-radius:13px;padding:12px 13px;font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 18px}
+  .modal-note b{color:var(--ink)}
+  .modal-actions{display:flex;flex-direction:column;gap:9px}
+  .modal-primary{border:0;background:var(--accent);color:#fff;font-weight:800;font-size:15px;padding:14px 16px;border-radius:13px;cursor:pointer;width:100%}
+  .modal-secondary{border:1.5px solid var(--panel-border);background:transparent;color:var(--ink);font-weight:700;font-size:14px;padding:12px 16px;border-radius:13px;cursor:pointer;width:100%}
+  .modal-fine{font-size:12px;color:var(--faint);text-align:center;margin:12px 0 0;line-height:1.45}
+  @media(max-width:480px){ .modal{padding:22px 18px 18px} }
+  /* Explainer */
+  .help-btn{border:1px solid var(--panel-border);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .help-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .explainer-link{margin-top:10px;width:100%;border:0;background:transparent;color:var(--accent);font-size:13px;font-weight:700;text-align:left;padding:6px 2px;cursor:pointer;min-height:32px}
+  .explainer-link:hover{text-decoration:underline}
+  .modal.explainer{max-width:680px;max-height:calc(100dvh - 36px);overflow-y:auto;padding:26px 26px 24px}
+  .modal.explainer h2{font-size:23px}
+  .exp-lede{font-size:15px !important;line-height:1.6 !important}
+  .exp-callout{background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 28%, transparent);border-radius:14px;padding:14px 15px;margin:16px 0 4px}
+  .exp-callout b{color:var(--ink)}
+  .exp-callout p{margin:0 !important;font-size:13.5px !important}
+  .exp-section{margin-top:22px}
+  .exp-section h3{font-size:15px;margin:0 0 8px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .exp-section h3 .n{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-size:12px;font-weight:800}
+  .exp-section p{font-size:14px;line-height:1.6;margin:0 0 9px}
+  .exp-section ul,.exp-section ol{margin:0;padding-left:20px}
+  .exp-section li{font-size:14px;line-height:1.6;color:var(--muted);margin-bottom:6px}
+  .exp-section li b,.exp-section p b{color:var(--ink)}
+  .exp-section ol li::marker{font-weight:700;color:var(--ink)}
+  .exp-limits{background:var(--surface);border:1px solid var(--panel-border);border-radius:14px;padding:16px 16px 10px;margin-top:22px}
+  .exp-limits h3{margin-top:0}
+  .exp-close-row{margin-top:24px;position:sticky;bottom:-24px;background:var(--panel);padding:14px 0 2px;border-top:1px solid var(--panel-border)}
+  @media(max-width:640px){ .modal.explainer{padding:22px 18px 18px} .exp-close-row{bottom:-18px} .help-btn{padding:7px 10px;font-size:12px} .seg button{padding:5px 8px;font-size:12px} }
+  .toast{position:absolute;left:50%;bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--panel);font-size:13px;font-weight:600;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="preview-banner" role="note">Preview — demo build, no live AI yet</div>
+  <header class="topbar">
+    <div class="doc"><span class="doc-dot"></span><b>Untitled project</b><span>· Canvas — nothing published yet</span></div>
+    <div class="topbar-mid">
+      <div class="seg" role="group" aria-label="Preview size">
+        <button id="segDesktop" class="on">Desktop</button>
+        <button id="segPhone">Phone</button>
+      </div>
+      <button class="help-btn how-open" type="button">How it works</button>
+      <div class="pill" id="fundPill"><span class="dot"></span><span id="fundText">Demo credits</span></div>
+      <button class="publish" id="publishBtn">Publish</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="canvas-wrap">
+      <div class="canvas" id="canvas">
+        <div class="canvas-inner" id="canvasInner">
+          <div class="empty" id="emptyState">
+            <div class="empty-icon">✦</div>
+            <h2>Your canvas is blank</h2>
+            <p>Pick a starter below and watch it build here. Quick tools build free on demo credits; fuller creations and anything beyond the starters need a real model call, so you’ll be asked to connect OpenRouter to continue.</p>
+            <div class="try">
+              <button class="chip" data-prompt="Build me a booking web app for appointments">Booking app</button>
+              <button class="chip" data-prompt="Build me a small shop web app">Shop app</button>
+              <button class="chip" data-prompt="Build me a quiz web app for my class">Quiz app</button>
+              <button class="chip" data-prompt="Build me a tip calculator">Tip calculator</button>
+              <button class="chip" data-prompt="Build me a countdown timer">Countdown timer</button>
+              <button class="chip" data-prompt="Build me a unit converter">Unit converter</button>
+              <button class="chip" data-prompt="Build me a habit tracker">Habit tracker</button>
+              <button class="chip" data-prompt="Build me a password generator">Password generator</button>
+              <button class="chip" data-prompt="Build me a BMI calculator">BMI calculator</button>
+              <button class="chip" data-prompt="Build me a loan calculator">Loan calculator</button>
+              <button class="chip" data-prompt="Build me a word counter">Word counter</button>
+              <button class="chip" data-prompt="Build me a dice roller">Dice roller</button>
+              <button class="chip" data-prompt="Build me a wedding budget planner">Wedding budget planner</button>
+              <button class="chip" data-prompt="Build me a dog age converter">Dog age converter</button>
+              <button class="chip" data-prompt="Build me a random decision maker">Decision maker</button>
+            </div>
+            <p style="margin-top:16px;font-size:13px">Try a quick tool above for free — or tap an app starter like the booking app, or type your own idea like “a meal planner for the week” to see the OpenRouter step.</p>
+            <div style="margin-top:14px"><button class="chip how-open" type="button">How it works &amp; its limits</button></div>
+          </div>
+          <div id="buildHost"></div>
+        </div>
+      </div>
+      <div class="canvas-foot"><span>Canvas updates live as Empower works — layout, then controls, then wiring, then polish.</span><span class="mono" id="canvasMeta">0 elements</span></div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="SimplerTools Empower chat">
+      <div class="panel-head">
+        <div class="panel-head-top">
+          <div class="avatar">S</div>
+          <div><h2>SimplerTools Empower</h2><p>Tell me what to make. I’ll estimate it, build it on the canvas, and leave it working.</p></div>
+          <button class="icon-btn" id="collapseBtn" aria-label="Collapse Empower panel">›</button>
+        </div>
+        <button class="connect" id="connectBtn">
+          <div><b id="connectTitle">Connect OpenRouter</b><span id="connectSub">Use your own account for builds — builds are billed to your OpenRouter account.</span></div>
+          <span class="cta" id="connectCta">Connect →</span>
+        </button>
+        <button class="explainer-link how-open" type="button">How Empower works &amp; what it can’t do →</button>
+      </div>
+
+      <div class="estimator" id="estimator">
+        <h3>Estimate — before anything is built</h3>
+        <div class="est-grid">
+          <div><span>Complexity</span><b id="estComplexity">—</b></div>
+          <div><span>Est. tokens</span><b class="mono" id="estTokens">—</b></div>
+          <div><span>Est. cost</span><b class="mono" id="estCost">—</b></div>
+          <div><span>Build time</span><b id="estTime">—</b></div>
+        </div>
+        <p class="est-note" id="estNote">Demo mode: this build runs on demo credits — no charge to anyone.</p>
+      </div>
+
+      <div class="steps" id="steps">
+        <h3>Build progress</h3>
+        <div class="step" data-step="0"><span class="ic">1</span>Layout — structure &amp; spacing</div>
+        <div class="step" data-step="1"><span class="ic">2</span>Controls — inputs &amp; buttons</div>
+        <div class="step" data-step="2"><span class="ic">3</span>Wiring — making it actually work</div>
+        <div class="step" data-step="3"><span class="ic">4</span>Polish — styling &amp; finishing</div>
+      </div>
+
+      <div class="chat" id="chat"></div>
+
+      <div class="composer">
+        <div class="suggest" id="suggestRow">
+          <button data-prompt="Build me a booking web app for appointments">Booking app</button>
+          <button data-prompt="Build me a meal planner web app for the week">Meal planner app</button>
+          <button data-prompt="Build me a quiz web app for my class">Quiz app</button>
+          <button data-prompt="Build me a tip calculator">Tip calculator</button>
+          <button data-prompt="Build me a password generator">Password generator</button>
+          <button data-prompt="Build me a BMI calculator">BMI calculator</button>
+          <button data-prompt="Build me a loan calculator">Loan calculator</button>
+          <button data-prompt="Build me a word counter">Word counter</button>
+          <button data-prompt="Build me a dice roller">Dice roller</button>
+          <button data-prompt="Build me a basic calculator">Calculator</button>
+          <button data-prompt="Build me an expense tracker">Expense tracker</button>
+          <button data-prompt="Build me a color palette generator">Color palette</button>
+        </div>
+        <div class="input-row">
+          <button class="mic" id="micBtn" aria-label="Use voice input" title="Voice input">🎙</button>
+          <textarea id="input" rows="1" placeholder="Describe what you want to build — quick tools free, custom needs OpenRouter…"></textarea>
+          <button class="send" id="sendBtn" aria-label="Send">↑</button>
+        </div>
+        <p class="hint" id="voiceHint">Type or tap the mic and talk. Built-in starters build free on demo credits; bigger creations and anything beyond them will ask you to connect OpenRouter before it continues. Estimates always come before a build.</p>
+      </div>
+    </aside>
+
+    <button class="fab" id="fab">✦ &nbsp;Empower</button>
+
+    <div class="modal-backdrop" id="creditsModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" aria-describedby="creditsDesc">
+        <button class="modal-close" id="creditsClose" aria-label="Close">×</button>
+        <div class="modal-icon" aria-hidden="true">✦</div>
+        <h2 id="creditsTitle">Demo Credits Exhausted</h2>
+        <p id="creditsDesc">That request goes <b>beyond the built-in templates</b>, so it needs a real model call. Demo credits only cover the starter tools — anything bigger or custom needs a real model call. Connect OpenRouter to continue with <b id="creditsRequest">your custom build</b>.</p>
+        <p class="modal-note"><b>How connecting works:</b> you authorize on OpenRouter, and builds are billed to your own account — the same build then streams onto this canvas, stage by stage.</p>
+        <div class="modal-actions">
+          <button class="modal-primary" id="creditsConnect">Connect OpenRouter to continue</button>
+          <button class="modal-secondary" id="creditsDismiss">Not now — browse starters instead</button>
+        </div>
+        <p class="modal-fine">Quick tools like the tip calculator, password generator, loan calculator and dice roller stay free on demo credits. Custom builds continue after you connect.</p>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="explainerModal" hidden>
+      <div class="modal explainer" role="dialog" aria-modal="true" aria-labelledby="explainerTitle">
+        <button class="modal-close" id="explainerClose" aria-label="Close explainer">×</button>
+        <div class="modal-icon" aria-hidden="true">✦</div>
+        <h2 id="explainerTitle">How SimplerTools Empower works — and its limits</h2>
+        <p class="exp-lede">You describe what you want in plain words — by typing or talking — and Empower turns that description into a working creation on the canvas in front of you. No code to write, no setup. This page explains the full flow, what it costs, how the connection stays secure, and where the edges are.</p>
+
+        <div class="exp-callout">
+          <p><b>First, about this demo page:</b> everything here runs locally in your browser. The starter tools are pre-built patterns the page matches to your words — there is <b>no AI wired into this page</b>, no charge, and nothing you type leaves the page. The Connect OpenRouter button here is a demo stub. The sections below describe both this demo and the real product, and say plainly which is which.</p>
+        </div>
+
+        <div class="exp-section">
+          <h3><span class="n">1</span> The build, step by step</h3>
+          <ol>
+            <li><b>Describe it.</b> Type or use the mic: “a booking app,” “a small shop front,” “a tip calculator,” your own idea in your own words.</li>
+            <li><b>Estimate first, always.</b> Before anything is built you see complexity, estimated tokens, estimated cost, and build time. Nothing runs — and nothing is charged — before that card.</li>
+            <li><b>It builds in four stages you can watch:</b> layout, then controls, then wiring (the logic that makes it actually work), then polish. The canvas updates at each stage.</li>
+            <li><b>Try it, then keep talking.</b> What you built is live — use it right on the canvas. Ask for changes in plain words and it edits what’s already there rather than starting over.</li>
+            <li><b>Publish when you’re ready — your choice.</b> When your web app or tool is done, you pick how it leaves the canvas: <b>download the code</b> and take it anywhere — it’s yours to keep, host it yourself or hand it to any developer, with no hosting charge from us — <b>or host it here on SimplerTools.</b> Hosting with us is a <b>paid service</b>: a separate SimplerTools hosting subscription, billed through our merchant of record and on top of any model cost you paid OpenRouter, that turns on your public link and keeps it live while your subscription is active. Building and downloading don’t require hosting — you only pay for hosting if you choose it. In this demo, Publish is illustrative only.</li>
+          </ol>
+        </div>
+
+        <div class="exp-section">
+          <h3><span class="n">2</span> What demo credits cover — and what needs OpenRouter</h3>
+          <p>Demo credits cover the <b>built-in starter tools</b>: tip calculator, countdown timer, unit converter, habit tracker, password generator, BMI and loan calculators, word counter, dice roller, basic calculator, colour palette, dog-age and age calculators, expense tracker, and decision maker. Those quick tools build free.</p>
+          <p>Anything beyond the starters — something bigger like a booking app, shop front or meal planner, a class quiz, a rent splitter in your own words — needs a <b>real model call</b>. That’s when you’ll see <b>“Demo Credits Exhausted — Connect OpenRouter to continue.”</b> It isn’t an error; it’s the honest boundary of the free demo. Connect, and the same request picks up right where it stopped.</p>
+        </div>
+
+        <div class="exp-section">
+          <h3><span class="n">3</span> Paying: build costs and hosting</h3>
+          <ul>
+            <li><b>Builds are billed to your own OpenRouter account.</b> Real builds run on the account you connect.</li>
+            <li><b>Typical cost:</b> a simple build is roughly <b>$0.11–$0.16</b> at the illustrative rate shown in the estimator. Bigger builds cost more — see section 6.</li>
+            <li><b>Hosting is separate.</b> If you host here, hosting is a <b>paid SimplerTools subscription</b>, billed through a merchant of record — separate from your OpenRouter build costs.</li>
+            <li><b>A failed build charges nothing</b> for work that didn’t land, and its state is saved so you can resume rather than repay.</li>
+          </ul>
+        </div>
+
+        <div class="exp-section">
+          <h3><span class="n">4</span> How the OpenRouter connection stays secure</h3>
+          <ul>
+            <li><b>You sign in on OpenRouter’s own site</b> — the same pattern as “Sign in with Google.” Empower never sees your OpenRouter password, and no secret key ever sits in the web page.</li>
+            <li><b>The key lives on our server, encrypted, nowhere else</b> — never in your browser, never in the canvas. Our server trades the one-time sign-in code for a key that belongs to your account.</li>
+            <li><b>The key is capped and revocable.</b> It’s requested with a spending limit, so even a compromised key can only spend up to its cap — and you can revoke it from your OpenRouter dashboard at any moment, which ends our access instantly.</li>
+            <li><b>The model never touches your screen directly.</b> It returns code to our server; the server checks and sanitises it, then serves what you built into a <b>sandboxed frame on its own separate address</b>. That frame can’t reach the parent page, read cookies, see the chat, or see any key. That same sandbox is what protects visitors when a creation is shared publicly.</li>
+            <li><b>Watching it build is one-way.</b> The server streams the build stages to the canvas for display — the page never executes raw model output in its own context.</li>
+          </ul>
+        </div>
+
+        <div class="exp-section">
+          <h3><span class="n">5</span> What the AI can see — and how it “remembers”</h3>
+          <ul>
+            <li><b>It has no eyes on your screen and no live access to anything.</b> On each message, our server hands the model a package: your instruction plus the <b>current code of what you’re building</b> — that’s how it can edit what’s already there.</li>
+            <li><b>Nothing else is in the package</b> — not other people’s creations, not your account details, not the rest of the page.</li>
+            <li><b>One honest caveat:</b> that code does travel through OpenRouter to whichever model provider runs it, under that provider’s data policy. The design prefers zero-retention routing where OpenRouter offers it.</li>
+            <li><b>The model itself remembers nothing.</b> Models are stateless. <b>We</b> store your build session — the conversation, the current code, estimate and credit state — tied to your account. Come back tomorrow and we reload that bundle, fold older conversation into a summary, and hand the model “here’s where you left off.” It feels like the AI remembered; really, our filing cabinet did.</li>
+            <li><b>Your OpenRouter connection persists the same way</b> — key stored encrypted until you revoke it, so there’s no reconnect dance each visit.</li>
+          </ul>
+        </div>
+
+        <div class="exp-section">
+          <h3><span class="n">6</span> What happens on a big build</h3>
+          <ul>
+            <li><b>Cost:</b> a heavy multi-screen build can run <b>a dollar and change, sometimes a few dollars</b>, because the model writes and revises many files. Big builds get flagged up front with a wider estimate range, and if scope grows mid-build the rule is <b>pause and re-quote — never a silent overrun</b>.</li>
+            <li><b>It builds in pieces, not one shot</b> — file by file, screen by screen — with the canvas updating per piece and each finished piece saved as it lands. Minutes, not seconds.</li>
+            <li><b>Running out of credits mid-build is a designed event, not a crash.</b> The build pauses at the last completed piece with everything saved. Top up, hit resume, and it continues from the saved state.</li>
+            <li><b>Context gets managed.</b> A big project won’t fit in the model’s head at once, so the server sends only the files relevant to the current instruction, plus the project summary — that’s what keeps it coherent on step 40.</li>
+          </ul>
+        </div>
+
+        <div class="exp-section exp-limits">
+          <h3>Limitations — read these before you rely on it</h3>
+          <ul>
+            <li><b>This demo has no AI in it.</b> It can only produce the template shapes it carries, dressed in your words. It doesn’t understand your request — it pattern-matches it. The real generation arrives only with a real model connected.</li>
+            <li><b>v1 builds are front-end only.</b> Web apps and tools run entirely in the visitor’s browser inside the sandbox. A build that needs <b>its own server, a database, user logins, or stored accounts</b> is a different species — that’s paid-hosting-tier territory and <b>out of scope for v1</b>. The estimator should say so at the door rather than let you pay to build something we can’t host.</li>
+            <li><b>Nothing is saved by this demo page.</b> Refresh and the canvas, chat, and anything you entered are gone. In the real product, saving lives in the server-side session described above.</li>
+            <li><b>The AI can be wrong.</b> Generated web apps and tools can contain mistakes, awkward wording, or maths that needs checking. Test what you built before you share it, and don’t rely on generated output for medical, legal, financial, or safety decisions without checking it yourself.</li>
+            <li><b>Estimates are estimates.</b> Actual token use — and therefore cost on your OpenRouter account — varies with the model and how much revision a build needs. The cap on your key is the hard backstop.</li>
+            <li><b>Voice depends on your browser.</b> The mic uses your browser’s speech recognition; where that isn’t supported, typing works exactly the same.</li>
+            <li><b>Publishing has gates.</b> Before a web app or tool lives publicly on our domain it goes through screening and review — that’s what keeps someone else’s copyrighted or unlawful content from being hosted under the SimplerTools name.</li>
+            <li><b>Availability isn’t guaranteed.</b> Real builds depend on OpenRouter and the model provider being up and your account being funded; when they aren’t, the build pauses with its state saved rather than failing silently.</li>
+          </ul>
+        </div>
+
+        <div class="exp-close-row">
+          <button class="modal-primary" id="explainerDone">Got it — back to building</button>
+          <p class="modal-fine">Quick tools build free on demo credits. Bigger and custom builds need your own connected OpenRouter account, billed to that account.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var chat=document.getElementById('chat'), input=document.getElementById('input'),
+      sendBtn=document.getElementById('sendBtn'), micBtn=document.getElementById('micBtn'),
+      panel=document.getElementById('panel'), fab=document.getElementById('fab'),
+      buildHost=document.getElementById('buildHost'), emptyState=document.getElementById('emptyState'),
+      estimator=document.getElementById('estimator'), stepsEl=document.getElementById('steps'),
+      canvas=document.getElementById('canvas'), canvasMeta=document.getElementById('canvasMeta'),
+      toastEl=document.getElementById('toast');
+  var connected=false, building=false, currentTool=null, toastTimer=null;
+
+  function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.classList.remove('show')},3400); }
+  function scrollChat(){ chat.scrollTop=chat.scrollHeight; }
+  function addMsg(cls,text){ var d=document.createElement('div'); d.className='msg '+cls; d.textContent=text; chat.appendChild(d); scrollChat(); return d; }
+  function addTyping(){ var d=document.createElement('div'); d.className='msg bot typing'; d.innerHTML='<i></i><i></i><i></i>'; chat.appendChild(d); scrollChat(); return d; }
+
+  addMsg('bot',"Hi — I'm your SimplerTools Empower builder.\n\nBuild a web app or tool here. Web apps — a booking app, a small shop front, a quiz app, a meal planner — and anything custom in your own words need a real model call, so you'll see a “Demo Credits Exhausted” prompt and can connect OpenRouter to continue. Quick tools like a tip calculator, password generator, BMI or loan calculator build free on demo credits. Try a suggestion below — web apps first — or type your own idea.\n\nNew here? Tap “How it works” at the top for the full explainer — how builds, costs and the secure OpenRouter connection work, and what Empower can't do.");
+  addMsg('sys','Demo — template builds happen locally in your browser. No key, no charge, nothing leaves this page.');
+
+  /* ---------- Panel collapse ---------- */
+  document.getElementById('collapseBtn').addEventListener('click',function(){ panel.classList.add('hidden'); fab.classList.add('show'); });
+  fab.addEventListener('click',function(){ panel.classList.remove('hidden'); fab.classList.remove('show'); input.focus(); });
+  if(window.innerWidth<640){ /* keep panel open on load so the chat is discoverable */ }
+
+  /* ---------- Preview size ---------- */
+  var segD=document.getElementById('segDesktop'), segP=document.getElementById('segPhone');
+  segD.addEventListener('click',function(){ segD.classList.add('on'); segP.classList.remove('on'); canvas.classList.remove('phone'); });
+  segP.addEventListener('click',function(){ segP.classList.add('on'); segD.classList.remove('on'); canvas.classList.add('phone'); });
+
+  document.getElementById('publishBtn').addEventListener('click',function(){
+    if(!currentTool){ toast('Nothing to publish yet — build something on the canvas first.'); return; }
+    toast('Demo only: in SimplerTools Empower this is where hosting turns on and you get your public link.');
+  });
+
+  /* ---------- Connect OpenRouter ---------- */
+  var connectBtn=document.getElementById('connectBtn');
+  function setConnected(next, silent){
+    connected=!!next;
+    connectBtn.classList.toggle('on',connected);
+    document.getElementById('connectTitle').textContent=connected?'OpenRouter connected':'Connect OpenRouter';
+    document.getElementById('connectSub').textContent=connected?'Builds are now billed to your own OpenRouter account.':'Use your own account for builds — builds are billed to your OpenRouter account.';
+    document.getElementById('connectCta').textContent=connected?'Connected ✓':'Connect →';
+    var pill=document.getElementById('fundPill'); pill.classList.toggle('connected',connected);
+    document.getElementById('fundText').textContent=connected?'Your OpenRouter':'Demo credits';
+    if(!silent) addMsg('sys', connected?'OpenRouter connected (demo stub — no real sign-in). Estimates now show as billed to your own account, and custom builds are unlocked.':'OpenRouter disconnected — back to demo credits. Custom builds will ask you to connect again.');
+  }
+  connectBtn.addEventListener('click',function(){ setConnected(!connected); });
+
+  /* ---------- Demo credits modal (custom = beyond templates) ---------- */
+  var creditsModal=document.getElementById('creditsModal'),
+      creditsRequest=document.getElementById('creditsRequest'),
+      pendingCustomPrompt=null;
+  function showCreditsModal(prompt){
+    pendingCustomPrompt=prompt;
+    if(creditsRequest) creditsRequest.textContent='“'+prompt+'”';
+    creditsModal.hidden=false;
+    var btn=document.getElementById('creditsConnect'); if(btn) btn.focus();
+  }
+  function hideCreditsModal(){
+    creditsModal.hidden=true;
+  }
+  document.getElementById('creditsClose').addEventListener('click',function(){ hideCreditsModal(); pendingCustomPrompt=null; });
+  document.getElementById('creditsDismiss').addEventListener('click',function(){ hideCreditsModal(); pendingCustomPrompt=null; addMsg('sys','No problem — pick any quick-tool suggestion and it will build free on demo credits, or describe something bigger to see the connect step.'); input.focus(); });
+  creditsModal.addEventListener('click',function(e){ if(e.target===creditsModal){ hideCreditsModal(); pendingCustomPrompt=null; } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(!creditsModal.hidden){ hideCreditsModal(); pendingCustomPrompt=null; } var em=document.getElementById('explainerModal'); if(em && !em.hidden){ em.hidden=true; } } });
+  /* ---------- Explainer modal ---------- */
+  var explainerModal=document.getElementById('explainerModal');
+  function showExplainer(){ explainerModal.hidden=false; var b=document.getElementById('explainerClose'); if(b) b.focus(); }
+  function hideExplainer(){ explainerModal.hidden=true; }
+  document.querySelectorAll('.how-open').forEach(function(b){ b.addEventListener('click',showExplainer); });
+  document.getElementById('explainerClose').addEventListener('click',hideExplainer);
+  document.getElementById('explainerDone').addEventListener('click',hideExplainer);
+  explainerModal.addEventListener('click',function(e){ if(e.target===explainerModal) hideExplainer(); });
+
+  document.getElementById('creditsConnect').addEventListener('click',function(){
+    var promptToResume=pendingCustomPrompt;
+    hideCreditsModal(); pendingCustomPrompt=null;
+    if(!connected) setConnected(true);
+    else addMsg('sys','OpenRouter is connected — custom builds are unlocked.');
+    toast('OpenRouter connected — continuing your custom build.');
+    if(promptToResume){ setTimeout(function(){ runBuild(promptToResume); }, 250); }
+  });
+
+  /* ---------- Tool detection & estimates ---------- */
+  function cleanTitle(prompt){
+    var t=prompt.trim().replace(/\.$/,'');
+    t=t.replace(/^(please\s+)?(build|make|create|design|give|i want|i need|can you build|can you make)\s+(me\s+)?(a\s+|an\s+|the\s+)?/i,'');
+    t=t.replace(/^(a|an|the)\s+/i,'');
+    if(!t) t=prompt.trim();
+    // Title-case, cap length
+    t=t.split(/\s+/).slice(0,6).join(' ');
+    return t.replace(/\w\S*/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();});
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  // Returns {kind, title, isCustom}
+  function detect(prompt){
+    var p=' '+prompt.toLowerCase()+' ';
+    function has(){ for(var i=0;i<arguments.length;i++){ if(p.indexOf(arguments[i])>-1) return true; } return false; }
+    if(has(' password ')) return {kind:'password',title:'Password Generator'};
+    if(has(' bmi ','body mass')) return {kind:'bmi',title:'BMI Calculator'};
+    if(has(' loan ',' mortgage ',' car payment',' finance calculator')) return {kind:'loan',title:'Loan Calculator'};
+    if(has(' dice ',' die roller')) return {kind:'dice',title:'Dice Roller'};
+    if(has(' coin flip','flip a coin',' coin toss')) return {kind:'dice',title:'Coin Flip & Dice'};
+    if(has(' word count','word counter',' character count',' text counter',' text analyser',' text analyzer')) return {kind:'wordcount',title:'Word Counter'};
+    if(has(' dog age',' pet age')) return {kind:'dogage',title:'Dog Age Converter'};
+    if(has(' age calculator','how old')) return {kind:'age',title:'Age Calculator'};
+    if(has(' color palette',' colour palette',' color picker',' colour picker',' palette generator')) return {kind:'color',title:'Color Palette Generator'};
+    if(has(' decision ',' decide ',' picker ',' random choice',' choose for me')) return {kind:'decision',title:cleanTitle(prompt)};
+    if(has(' tip ')) return {kind:'tip',title:'Tip Calculator'};
+    if(has(' timer',' countdown',' pomodoro',' stopwatch')) return {kind:'timer',title:'Countdown Timer'};
+    if(has(' habit ')) return {kind:'habit',title:'Habit Tracker'};
+    if(has(' expense',' budget',' spending tracker',' money tracker')) return {kind:'expense',title:cleanTitle(prompt)};
+    if(has(' unit convert',' converter ',' conversion ') && !has('dog')) return {kind:'converter',title:'Unit Converter'};
+    if(has(' calculator ') && !has('tip','bmi','loan')) return {kind:'calc',title:'Calculator'};
+    if(has(' calculator')) return {kind:'calc',title:cleanTitle(prompt)};
+    // Everything else is CUSTOM — never fall back to tip calculator
+    return {kind:'custom',title:cleanTitle(prompt),isCustom:true};
+  }
+  var NAMES={tip:'Tip Calculator',timer:'Countdown Timer',converter:'Unit Converter',habit:'Habit Tracker',password:'Password Generator',bmi:'BMI Calculator',loan:'Loan Calculator',dice:'Dice Roller',wordcount:'Word Counter',calc:'Calculator',color:'Color Palette Generator',dogage:'Dog Age Converter',age:'Age Calculator',expense:'Expense Tracker',decision:'Decision Maker',custom:'Custom Build'};
+  function estimate(prompt){
+    var words=prompt.trim().split(/\s+/).length;
+    var tokens=1800+words*140+Math.floor(Math.random()*500);
+    var cost=(tokens/1000000*62).toFixed(2); // illustrative blended rate -> ~$0.11-0.16
+    if(parseFloat(cost)<0.09) cost='0.11'; if(parseFloat(cost)>0.19) cost='0.16';
+    return {tokens:tokens.toLocaleString(), cost:cost, complexity: words>10?'Standard':'Simple', time:'~6 seconds'};
+  }
+  function showEstimate(prompt){
+    var e=estimate(prompt);
+    document.getElementById('estComplexity').textContent=e.complexity+' · single page';
+    document.getElementById('estTokens').textContent='≈ '+e.tokens;
+    document.getElementById('estCost').textContent='≈ $'+e.cost;
+    document.getElementById('estTime').textContent=e.time;
+    document.getElementById('estNote').textContent= connected
+      ? 'Billed to your own OpenRouter account (typical build ≈ $'+e.cost+').'
+      : 'Demo mode: this build runs on demo credits — no charge to anyone. Connect OpenRouter and the same build bills your own account instead.';
+    estimator.classList.add('show');
+    return e;
+  }
+
+  /* ---------- Canvas stage renders ---------- */
+  function stageSkeleton(label){
+    emptyState.style.display='none';
+    buildHost.innerHTML='<div class="stage-label">'+label+'</div><div class="skel pulse"><div class="skel-bar w40"></div><div class="skel-bar w70"></div><div class="skel-bar w55"></div><div class="skel-row"><div class="skel-box"></div><div class="skel-box"></div></div><div class="skel-row"><div class="skel-box" style="height:74px"></div></div></div>';
+    canvasMeta.textContent='layout · 6 elements';
+  }
+  function setStep(i,state){
+    var el=stepsEl.querySelector('[data-step="'+i+'"]'); if(!el) return;
+    el.classList.remove('active','done');
+    if(state) el.classList.add(state);
+    el.querySelector('.ic').textContent = state==='done' ? '✓' : (i+1);
+  }
+  function resetSteps(){ stepsEl.classList.add('show'); for(var i=0;i<4;i++) setStep(i,''); }
+
+  /* ---------- Tool templates ---------- */
+  var currentMeta={kind:'tip',title:'Tip Calculator',prompt:''};
+  function toolHTML(kind, polished, meta){
+    meta=meta||currentMeta; var title=meta.title||NAMES[kind]||'Custom Build'; var cls='tool'+(polished?'':' unpolished');
+    if(kind==='tip') return '<div class="'+cls+'" id="liveTool"><h2>Tip Calculator</h2><p class="sub">Split the bill fairly — tip and per-person total update as you type.</p>'
+      +'<div class="field"><label>Bill amount</label><input id="tBill" type="number" min="0" step="0.01" value="64.00" inputmode="decimal"></div>'
+      +'<div class="field"><label>Tip</label><div class="tip-btns" id="tTips"><button data-v="10">10%</button><button data-v="15">15%</button><button data-v="18" class="on">18%</button><button data-v="20">20%</button><button data-v="25">25%</button></div></div>'
+      +'<div class="field"><label>People splitting</label><input id="tPeople" type="number" min="1" step="1" value="2" inputmode="numeric"></div>'
+      +'<div class="result"><div class="row"><span>Tip</span><b class="mono" id="tTipOut">$11.52</b></div><div class="row"><span>Total</span><b class="mono" id="tTotalOut">$75.52</b></div><div class="row big"><span>Each pays</span><b class="mono" id="tEachOut">$37.76</b></div></div></div>';
+    if(kind==='timer') return '<div class="'+cls+'" id="liveTool"><h2>Countdown Timer</h2><p class="sub">Set a length, start it, and the bar drains as time runs out.</p>'
+      +'<div class="field"><label>Minutes</label><input id="tmMins" type="number" min="1" max="180" value="5" inputmode="numeric"></div>'
+      +'<div class="timer-display mono" id="tmDisp">05:00</div><div class="progress"><i id="tmBar" style="width:100%"></i></div>'
+      +'<div class="btn-row"><button class="big-btn" id="tmStart">Start</button><button class="ghost-btn" id="tmReset">Reset</button></div></div>';
+    if(kind==='converter') return '<div class="'+cls+'" id="liveTool"><h2>Unit Converter</h2><p class="sub">Convert between everyday units — the answer updates live.</p>'
+      +'<div class="field"><label>Convert</label><select id="cType"><option value="lbkg">Pounds → Kilograms</option><option value="kglb">Kilograms → Pounds</option><option value="mikm">Miles → Kilometres</option><option value="kmmi">Kilometres → Miles</option><option value="fc">°F → °C</option><option value="cf">°C → °F</option></select></div>'
+      +'<div class="field"><label>Amount</label><input id="cAmt" type="number" step="any" value="150" inputmode="decimal"></div>'
+      +'<div class="result"><div class="row big"><span>Result</span><b class="mono" id="cOut">68.04 kg</b></div></div></div>';
+    if(kind==='password') return '<div class="'+cls+'" id="liveTool"><h2>Password Generator</h2><p class="sub">Pick a length, generate a strong password — it never leaves your browser.</p>'
+      +'<div class="field"><label>Length — <span id="pwLenLabel">16</span> characters</label><input id="pwLen" type="range" min="8" max="32" value="16"></div>'
+      +'<div class="field"><label>Your password</label><input id="pwOut" type="text" readonly value="" style="font-family:monospace"></div>'
+      +'<button class="big-btn" id="pwGen">Generate new password</button>'
+      +'<div class="result"><div class="row"><span>Strength</span><b id="pwStrength">Strong</b></div><div class="row"><span>Entropy</span><b class="mono" id="pwEntropy">~96 bits</b></div></div></div>';
+    if(kind==='bmi') return '<div class="'+cls+'" id="liveTool"><h2>BMI Calculator</h2><p class="sub">Enter height and weight — your BMI and category update live.</p>'
+      +'<div class="field"><label>Height (cm)</label><input id="bmiH" type="number" value="175"></div>'
+      +'<div class="field"><label>Weight (kg)</label><input id="bmiW" type="number" value="75"></div>'
+      +'<div class="result"><div class="row big"><span>Your BMI</span><b class="mono" id="bmiOut">24.5</b></div><div class="row"><span>Category</span><b id="bmiCat">Healthy</b></div></div></div>';
+    if(kind==='loan') return '<div class="'+cls+'" id="liveTool"><h2>Loan Calculator</h2><p class="sub">See the real monthly payment, total interest and total cost.</p>'
+      +'<div class="field"><label>Loan amount ($)</label><input id="lnAmt" type="number" value="25000"></div>'
+      +'<div class="field"><label>Interest rate (% / year)</label><input id="lnRate" type="number" step="0.1" value="6.5"></div>'
+      +'<div class="field"><label>Term (years)</label><input id="lnYrs" type="number" value="5"></div>'
+      +'<div class="result"><div class="row big"><span>Monthly payment</span><b class="mono" id="lnMonthly">$489</b></div><div class="row"><span>Total interest</span><b class="mono" id="lnInterest">$4,341</b></div><div class="row"><span>Total repaid</span><b class="mono" id="lnTotal">$29,341</b></div></div></div>';
+    if(kind==='dice') return '<div class="'+cls+'" id="liveTool"><h2>Dice Roller &amp; Coin Flip</h2><p class="sub">Roll dice or flip a coin — every result is random.</p>'
+      +'<div class="dice-face" id="diceFace">🎲</div><div class="result" style="text-align:center"><div class="row big" style="justify-content:center"><span id="diceOut">Tap roll</span></div></div>'
+      +'<div class="btn-row" style="margin-top:12px"><button class="big-btn" id="diceRoll">Roll dice</button><button class="ghost-btn" id="coinFlip">Flip coin</button></div>'
+      +'<p class="sub" style="text-align:center;margin-top:12px" id="coinOut">Coin: —</p></div>';
+    if(kind==='wordcount') return '<div class="'+cls+'" id="liveTool"><h2>Word Counter</h2><p class="sub">Paste or type any text — counts update as you write.</p>'
+      +'<div class="field"><label>Your text</label><textarea id="wcText" placeholder="Start typing or paste text here…">The quick brown fox jumps over the lazy dog. This sentence helps you test the counter.</textarea></div>'
+      +'<div class="stat-grid"><div class="stat"><b id="wcWords">0</b><span>Words</span></div><div class="stat"><b id="wcChars">0</b><span>Characters</span></div><div class="stat"><b id="wcRead">0m</b><span>Reading time</span></div></div></div>';
+    if(kind==='calc') return '<div class="'+cls+'" id="liveTool"><h2>'+esc(title)+'</h2><p class="sub">A working calculator — tap the buttons or use it like a normal calc.</p>'
+      +'<div class="calc-display mono" id="calcDisp">0</div><div class="calc-grid" id="calcGrid">'
+      +'<button data-k="C" class="op">C</button><button data-k="(" class="op">(</button><button data-k=")" class="op">)</button><button data-k="/" class="op">÷</button>'
+      +'<button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="*" class="op">×</button>'
+      +'<button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-" class="op">−</button>'
+      +'<button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="+" class="op">+</button>'
+      +'<button data-k="0">0</button><button data-k=".">.</button><button data-k="back" class="op">⌫</button><button data-k="=" class="eq">=</button></div></div>';
+    if(kind==='color') return '<div class="'+cls+'" id="liveTool"><h2>Color Palette Generator</h2><p class="sub">Tap generate for a fresh palette. Tap any swatch to copy its hex.</p>'
+      +'<div class="swatches" id="colSwatches"></div><button class="big-btn" id="colGen">Generate palette</button>'
+      +'<p class="sub" style="margin-top:10px" id="colMsg">5 colours, ready to use in any design.</p></div>';
+    if(kind==='dogage') return '<div class="'+cls+'" id="liveTool"><h2>Dog Age Converter</h2><p class="sub">How old is your dog in human years? Uses the modern logarithmic formula.</p>'
+      +'<div class="field"><label>Dog age (years)</label><input id="dogYrs" type="number" step="0.5" min="0" value="3"></div>'
+      +'<div class="result"><div class="row big"><span>Human years</span><b class="mono" id="dogOut">~37</b></div><div class="row"><span>Old “×7” rule</span><b class="mono" id="dogOld">21</b></div></div><p class="sub" style="margin-top:10px">Modern formula: 16 × ln(dog age) + 31 for dogs over 1 year.</p></div>';
+    if(kind==='age') return '<div class="'+cls+'" id="liveTool"><h2>Age Calculator</h2><p class="sub">Pick a birth date and see exact age.</p>'
+      +'<div class="field"><label>Date of birth</label><input id="ageDob" type="date" value="1995-06-15"></div>'
+      +'<div class="result"><div class="row big"><span>Age</span><b id="ageOut">—</b></div><div class="row"><span>Total days</span><b class="mono" id="ageDays">—</b></div></div></div>';
+    if(kind==='expense'||kind==='decision'){
+      var isDec=kind==='decision';
+      return '<div class="'+cls+'" id="liveTool"><span class="custom-badge">'+(isDec?'Custom · Decision maker':'Custom · Tracker')+'</span><h2>'+esc(title)+'</h2><p class="sub">'+(isDec?'Add your options, then let it pick one at random — no more dithering.':'Built from your words: “'+esc(meta.prompt||title)+'”. Add entries with amounts and watch the total.')+'</p>'
+      +'<div id="xList"></div><div class="add-row"><input id="xNew" type="text" placeholder="'+(isDec?'Add an option — e.g. Pizza':'Add an entry — e.g. Groceries')+'">'+(isDec?'':'<input id="xAmt" type="number" placeholder="$" style="max-width:92px;flex:0 0 92px">')+'<button id="xAdd">Add</button></div>'
+      +(isDec?'<button class="big-btn" id="xPick" style="margin-top:12px">Pick one for me</button><div class="result"><div class="row big"><span>Decision</span><b id="xResult">—</b></div></div>':'<div class="result"><div class="row"><span>Entries</span><b id="xCount">0</b></div><div class="row big"><span>Total</span><b class="mono" id="xTotal">$0.00</b></div></div>')
+      +'</div>';
+    }
+    if(kind==='habit') return '<div class="'+cls+'" id="liveTool"><h2>Habit Tracker</h2><p class="sub">Add a habit, tick it off today, and keep the streak honest.</p>'
+      +'<div id="hList"></div>'
+      +'<div class="add-row"><input id="hNew" type="text" placeholder="New habit — e.g. Read 10 minutes"><button id="hAdd">Add</button></div>'
+      +'<div class="result" style="margin-top:14px"><div class="row big"><span>Done today</span><b class="mono" id="hScore">0 / 0</b></div></div></div>';
+    // CUSTOM fallback — a real planner/tracker shaped around the user's exact words
+    var isQuiz=/quiz|trivia/i.test(title), isPlanner=/planner|plan|schedule|meal|wedding|party|trip|travel|workout|study/i.test(title), isSplit=/split|rent|share/i.test(title);
+    var hint=isQuiz?'Add a question or item, mark progress as you go.':isSplit?'Add each person / cost, add amounts, and the total + per-person share updates live.':isPlanner?'Add each item for your plan with an optional amount / note value — totals and counts update live.':'Add entries below — this tool was designed around your request, with a live list, totals and a notes area that actually works.';
+    return '<div class="'+cls+'" id="liveTool"><span class="custom-badge">Custom build · Just for you</span><h2>'+esc(title)+'</h2><p class="sub">You asked for: “'+esc(meta.prompt||title)+'” — so this isn\'t a preset. '+hint+'</p>'
+      +'<div id="xList"></div>'
+      +'<div class="add-row"><input id="xNew" type="text" placeholder="Add an item for your '+esc(title.toLowerCase())+'…"><input id="xAmt" type="number" placeholder="Value / $" style="max-width:96px;flex:0 0 96px"><button id="xAdd">Add</button></div>'
+      +'<div class="stat-grid"><div class="stat"><b id="xCount">0</b><span>Items</span></div><div class="stat"><b id="xTotal">$0</b><span>Total value</span></div><div class="stat"><b id="xAvg">$0</b><span>Average</span></div></div>'
+      +(isSplit?'<div class="result"><div class="row big"><span>Per person (split by items)</span><b class="mono" id="xShare">—</b></div></div>':'')
+      +'<div class="field" style="margin-top:14px"><label>Notes</label><textarea id="xNotes" placeholder="Notes for your '+esc(title.toLowerCase())+' — type here, word count updates below…"></textarea></div>'
+      +'<p class="sub" id="xNoteMeta">0 words in notes</p>'
+      +'<div class="btn-row"><button class="big-btn" id="xSample">Add a starter item</button><button class="ghost-btn" id="xClear">Clear all</button></div></div>';
+  }
+  function wireTool(kind, meta){
+    meta=meta||currentMeta;
+    if(kind==='password'){
+      var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*?';
+      function gen(){ var len=parseInt(document.getElementById('pwLen').value)||16; document.getElementById('pwLenLabel').textContent=len; var out=''; var arr=new Uint32Array(len); if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(arr); else for(var j=0;j<len;j++) arr[j]=Math.floor(Math.random()*1e9);
+        for(var i=0;i<len;i++) out+=chars[arr[i]%chars.length];
+        document.getElementById('pwOut').value=out; var bits=Math.round(len*Math.log2(chars.length)); document.getElementById('pwEntropy').textContent='~'+bits+' bits'; document.getElementById('pwStrength').textContent=bits>=80?'Very strong':bits>=60?'Strong':'Good'; }
+      document.getElementById('pwLen').addEventListener('input',gen); document.getElementById('pwGen').addEventListener('click',gen); gen(); return;
+    }
+    if(kind==='bmi'){ function c(){ var h=(parseFloat(document.getElementById('bmiH').value)||0)/100, w=parseFloat(document.getElementById('bmiW').value)||0; if(!h) return; var bmi=w/(h*h); document.getElementById('bmiOut').textContent=bmi.toFixed(1); document.getElementById('bmiCat').textContent=bmi<18.5?'Underweight':bmi<25?'Healthy':bmi<30?'Overweight':'Obese'; } document.getElementById('bmiH').addEventListener('input',c); document.getElementById('bmiW').addEventListener('input',c); c(); return; }
+    if(kind==='loan'){ function c(){ var P=parseFloat(document.getElementById('lnAmt').value)||0, r=(parseFloat(document.getElementById('lnRate').value)||0)/100/12, n=(parseFloat(document.getElementById('lnYrs').value)||0)*12; if(!n) return; var m=r?P*r/(1-Math.pow(1+r,-n)):P/n; var tot=m*n; document.getElementById('lnMonthly').textContent='$'+m.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,','); document.getElementById('lnInterest').textContent='$'+(tot-P).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,','); document.getElementById('lnTotal').textContent='$'+tot.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,','); } ['lnAmt','lnRate','lnYrs'].forEach(function(id){document.getElementById(id).addEventListener('input',c)}); c(); return; }
+    if(kind==='dice'){ var faces=['⚀','⚁','⚂','⚃','⚄','⚅']; document.getElementById('diceRoll').addEventListener('click',function(){ var v=Math.floor(Math.random()*6); document.getElementById('diceFace').textContent=faces[v]; document.getElementById('diceOut').textContent='You rolled a '+(v+1); }); document.getElementById('coinFlip').addEventListener('click',function(){ var h=Math.random()<0.5; document.getElementById('coinOut').textContent='Coin: '+(h?'Heads':'Tails'); toast(h?'Heads!':'Tails!'); }); return; }
+    if(kind==='wordcount'){ function c(){ var t=document.getElementById('wcText').value; var words=t.trim()?t.trim().split(/\s+/).length:0; document.getElementById('wcWords').textContent=words; document.getElementById('wcChars').textContent=t.length; document.getElementById('wcRead').textContent=Math.max(1,Math.round(words/200))+'m'; } document.getElementById('wcText').addEventListener('input',c); c(); return; }
+    if(kind==='calc'){ var expr=''; var disp=document.getElementById('calcDisp'); function render(){ disp.textContent=expr||'0'; }
+      function evaluate(src){
+        var tokens=[], i=0;
+        while(i<src.length){ var ch=src[i]; if(ch===' '){ i++; continue; } if(/[0-9.]/.test(ch)){ var num=''; while(i<src.length&&/[0-9.]/.test(src[i])){ num+=src[i]; i++; } tokens.push({t:'num',v:parseFloat(num)}); continue; } if('+-*/()'.indexOf(ch)>-1){ tokens.push({t:ch}); i++; continue; } throw new Error('bad char'); }
+        var pos=0;
+        function peek(){ return tokens[pos]; }
+        function consume(type){ var tok=tokens[pos]; if(!tok||tok.t!==type) throw new Error('expected '+type); pos++; return tok; }
+        function parseExpr(){ var v=parseTerm(); while(peek()&&(peek().t==='+'||peek().t==='-')){ var op=tokens[pos++].t; var rhs=parseTerm(); v=op==='+'?v+rhs:v-rhs; } return v; }
+        function parseTerm(){ var v=parseFactor(); while(peek()&&(peek().t==='*'||peek().t==='/')){ var op=tokens[pos++].t; var rhs=parseFactor(); v=op==='*'?v*rhs:v/rhs; } return v; }
+        function parseFactor(){ var tok=peek(); if(!tok) throw new Error('end'); if(tok.t==='-'){ pos++; return -parseFactor(); } if(tok.t==='+'){ pos++; return parseFactor(); } if(tok.t==='('){ pos++; var v=parseExpr(); consume(')'); return v; } if(tok.t==='num'){ pos++; return tok.v; } throw new Error('bad token'); }
+        var result=parseExpr(); if(pos!==tokens.length) throw new Error('trailing'); return result;
+      }
+      document.getElementById('calcGrid').addEventListener('click',function(e){ if(e.target.tagName!=='BUTTON')return; var k=e.target.getAttribute('data-k'); if(k==='C'){expr='';} else if(k==='back'){expr=expr.slice(0,-1);} else if(k==='='){ try{ var v=evaluate(expr); if(!isFinite(v)) throw new Error('inf'); expr=String(Math.round(v*1e10)/1e10); }catch(err){ expr=''; disp.textContent='Error'; return; } } else { expr+=k; } render(); }); render(); return; }
+    if(kind==='color'){ function rnd(){ return '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0').toUpperCase(); } function gen(){ var host=document.getElementById('colSwatches'); host.innerHTML=''; for(var i=0;i<5;i++){ var col=rnd(); var d=document.createElement('div'); d.className='swatch'; d.style.background=col; d.innerHTML='<span>'+col+'</span>'; (function(c,el){ el.addEventListener('click',function(){ document.getElementById('colMsg').textContent='Copied '+c+' — tap another swatch or generate a new palette.'; if(navigator.clipboard) navigator.clipboard.writeText(c).catch(function(){}); }); })(col,d); host.appendChild(d); } } document.getElementById('colGen').addEventListener('click',gen); gen(); return; }
+    if(kind==='dogage'){ function c(){ var y=parseFloat(document.getElementById('dogYrs').value)||0; var human=y<=0?0:y<1?Math.round(15*y):Math.round(16*Math.log(y)+31); document.getElementById('dogOut').textContent='~'+human; document.getElementById('dogOld').textContent=Math.round(y*7); } document.getElementById('dogYrs').addEventListener('input',c); c(); return; }
+    if(kind==='age'){ function c(){ var v=document.getElementById('ageDob').value; if(!v) return; var dob=new Date(v+'T12:00:00'), now=new Date(); var days=Math.floor((now-dob)/86400000); var yrs=now.getFullYear()-dob.getFullYear(); var m=now.getMonth()-dob.getMonth(); if(m<0||(m===0&&now.getDate()<dob.getDate())) yrs--; document.getElementById('ageOut').textContent=yrs+' years'; document.getElementById('ageDays').textContent=days.toLocaleString(); } document.getElementById('ageDob').addEventListener('change',c); c(); return; }
+    if(kind==='expense'||kind==='decision'||kind==='custom'){
+      var isDec=kind==='decision';
+      var seed=isDec?[{name:'Pizza night',amt:0},{name:'Cook at home',amt:0},{name:'Try the new place',amt:0}]:kind==='expense'?[{name:'Groceries',amt:84},{name:'Fuel',amt:42}]:[{name:'First item for your '+(meta.title||'tool').toLowerCase(),amt:25}];
+      var items=seed.slice();
+      function render(){ var list=document.getElementById('xList'); if(!list) return; list.innerHTML=''; items.forEach(function(it,i){ var row=document.createElement('div'); row.className='item-row'; var s=document.createElement('span'); s.textContent=it.name; row.appendChild(s); if(!isDec && it.amt){ var b=document.createElement('b'); b.className='mono'; b.textContent='$'+Number(it.amt).toFixed(2); row.appendChild(b);} var del=document.createElement('button'); del.className='del'; del.textContent='×'; del.setAttribute('aria-label','Remove'); del.addEventListener('click',function(){ items.splice(i,1); render(); }); row.appendChild(del); list.appendChild(row); });
+        var total=items.reduce(function(a,b){return a+(parseFloat(b.amt)||0)},0);
+        var cnt=document.getElementById('xCount'); if(cnt) cnt.textContent=items.length;
+        var tot=document.getElementById('xTotal'); if(tot) tot.textContent='$'+total.toFixed(total%1?2:0);
+        var avg=document.getElementById('xAvg'); if(avg) avg.textContent=items.length?'$'+(total/items.length).toFixed(0):'$0';
+        var share=document.getElementById('xShare'); if(share) share.textContent=items.length?('$'+total.toFixed(2)+' total'):'—';
+      }
+      var addBtn=document.getElementById('xAdd'); if(addBtn) addBtn.addEventListener('click',function(){ var v=document.getElementById('xNew').value.trim(); if(!v) return; var amtEl=document.getElementById('xAmt'); var amt=amtEl?parseFloat(amtEl.value)||0:0; items.push({name:v,amt:amt}); document.getElementById('xNew').value=''; if(amtEl) amtEl.value=''; render(); });
+      var pick=document.getElementById('xPick'); if(pick) pick.addEventListener('click',function(){ if(!items.length) return; var choice=items[Math.floor(Math.random()*items.length)]; document.getElementById('xResult').textContent=choice.name; });
+      var sample=document.getElementById('xSample'); if(sample) sample.addEventListener('click',function(){ items.push({name:'New item '+(items.length+1),amt:10}); render(); });
+      var clear=document.getElementById('xClear'); if(clear) clear.addEventListener('click',function(){ items=[]; render(); });
+      var notes=document.getElementById('xNotes'); if(notes) notes.addEventListener('input',function(){ var w=this.value.trim()?this.value.trim().split(/\s+/).length:0; document.getElementById('xNoteMeta').textContent=w+' word'+(w===1?'':'s')+' in notes'; });
+      render(); return;
+    }
+    if(kind==='tip'){
+      var pct=18;
+      function calc(){ var bill=parseFloat(document.getElementById('tBill').value)||0; var people=Math.max(1,parseInt(document.getElementById('tPeople').value)||1);
+        var tip=bill*pct/100, total=bill+tip;
+        document.getElementById('tTipOut').textContent='$'+tip.toFixed(2);
+        document.getElementById('tTotalOut').textContent='$'+total.toFixed(2);
+        document.getElementById('tEachOut').textContent='$'+(total/people).toFixed(2); }
+      document.getElementById('tBill').addEventListener('input',calc);
+      document.getElementById('tPeople').addEventListener('input',calc);
+      document.getElementById('tTips').addEventListener('click',function(e){ if(e.target.tagName!=='BUTTON')return; pct=parseFloat(e.target.getAttribute('data-v'));
+        var bs=document.querySelectorAll('#tTips button'); for(var i=0;i<bs.length;i++) bs[i].classList.remove('on'); e.target.classList.add('on'); calc(); });
+      calc();
+    }
+    if(kind==='timer'){
+      var total=300, left=300, intId=null;
+      var disp=document.getElementById('tmDisp'), bar=document.getElementById('tmBar'), startBtn=document.getElementById('tmStart');
+      function fmt(s){ var m=Math.floor(s/60), ss=s%60; return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss; }
+      function render(){ disp.textContent=fmt(left); bar.style.width=(total? (left/total*100):0)+'%'; }
+      function stop(){ if(intId){clearInterval(intId); intId=null;} startBtn.textContent='Start'; }
+      document.getElementById('tmMins').addEventListener('input',function(){ stop(); total=Math.max(1,(parseInt(this.value)||1))*60; left=total; render(); });
+      startBtn.addEventListener('click',function(){ if(intId){ stop(); return; } if(left<=0){ left=total; }
+        startBtn.textContent='Pause'; intId=setInterval(function(){ left--; render(); if(left<=0){ stop(); disp.textContent='00:00'; toast('Timer finished.'); } },1000); });
+      document.getElementById('tmReset').addEventListener('click',function(){ stop(); left=total; render(); });
+      render();
+    }
+    if(kind==='converter'){
+      function conv(){ var t=document.getElementById('cType').value; var v=parseFloat(document.getElementById('cAmt').value)||0; var out='', unit='';
+        if(t==='lbkg'){ out=(v*0.453592).toFixed(2); unit='kg'; } else if(t==='kglb'){ out=(v*2.20462).toFixed(2); unit='lb'; }
+        else if(t==='mikm'){ out=(v*1.60934).toFixed(2); unit='km'; } else if(t==='fc'){ out=((v-32)*5/9).toFixed(1); unit='°C'; }
+        else if(t==='cf'){ out=(v*9/5+32).toFixed(1); unit='°F'; } else { out=(v*0.621371).toFixed(2); unit='mi'; }
+        document.getElementById('cOut').textContent=out+' '+unit; }
+      document.getElementById('cType').addEventListener('change',conv);
+      document.getElementById('cAmt').addEventListener('input',conv); conv();
+    }
+    if(kind==='habit'){
+      var habits=[{name:'Morning walk',done:true,streak:6},{name:'Read 10 minutes',done:false,streak:3},{name:'No phone after 9pm',done:false,streak:1}];
+      function render(){ var list=document.getElementById('hList'); list.innerHTML='';
+        habits.forEach(function(h,i){ var row=document.createElement('div'); row.className='habit';
+          var lab=document.createElement('label'); var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!h.done;
+          lab.appendChild(cb); lab.appendChild(document.createTextNode(' '+h.name));
+          var streak=document.createElement('span'); streak.className='streak'; streak.textContent='🔥 '+h.streak+' day'+(h.streak===1?'':'s');
+          var del=document.createElement('button'); del.className='del'; del.setAttribute('aria-label','Remove habit'); del.textContent='×';
+          row.appendChild(lab); row.appendChild(streak); row.appendChild(del);
+          cb.addEventListener('change',function(){ h.done=this.checked; if(this.checked) h.streak++; render(); });
+          del.addEventListener('click',function(){ habits.splice(i,1); render(); });
+          list.appendChild(row); });
+        var done=habits.filter(function(h){return h.done}).length;
+        document.getElementById('hScore').textContent=done+' / '+habits.length; }
+      document.getElementById('hAdd').addEventListener('click',function(){ var v=document.getElementById('hNew').value.trim(); if(!v) return; habits.push({name:v,done:false,streak:0}); document.getElementById('hNew').value=''; render(); });
+      render();
+    }
+  }
+
+  /* ---------- Build sequence ---------- */
+  function runBuild(prompt){
+    if(building) { toast('A build is already running — give it a few seconds.'); return; }
+    var detPre=detect(prompt);
+    // Anything beyond the templates (the generic custom fallback) needs a real model call.
+    // On demo credits that stops here with the credits popup; once OpenRouter is connected it builds as before.
+    if(detPre.kind==='custom' && !connected){
+      addMsg('bot','That one goes beyond the built-in templates, so it needs a real model call — and demo credits don’t cover it. Connect OpenRouter to continue and I’ll build exactly that.');
+      showCreditsModal(prompt);
+      return;
+    }
+    building=true; sendBtn.disabled=true;
+    var det=detPre, kind=det.kind, name=det.title||NAMES[kind];
+    currentMeta={kind:kind,title:name,prompt:prompt};
+    var isCustom=!!det.isCustom||kind==='custom'||kind==='expense'||kind==='decision';
+    // Custom builds cost a touch more tokens in the estimate story
+    var e=showEstimate(prompt); if(isCustom){ document.getElementById('estComplexity').textContent='Custom · single page'; }
+    var typing=addTyping();
+    setTimeout(function(){
+      typing.remove();
+      addMsg('bot',(isCustom?'Love it — that\'s not a preset, so I\'ll design a custom ':'Good one — a ')+name+(isCustom?'':'')+'. Estimate first: ≈ '+e.tokens+' tokens, ≈ $'+e.cost+(connected?', billed to your OpenRouter account.':', on demo credits.')+' Building it now in four steps — watch the canvas.');
+      resetSteps();
+      setStep(0,'active'); stageSkeleton('Stage 1 of 4 — Layout · '+name);
+      setTimeout(function(){
+        setStep(0,'done'); setStep(1,'active');
+        buildHost.innerHTML='<div class="stage-label">Stage 2 of 4 — Controls</div>'+toolHTML(kind,false,currentMeta);
+        canvasMeta.textContent='controls · '+name;
+        setTimeout(function(){
+          setStep(1,'done'); setStep(2,'active');
+          canvasMeta.textContent='wiring · live logic attached';
+          wireTool(kind,currentMeta);
+          setTimeout(function(){
+            setStep(2,'done'); setStep(3,'active');
+            buildHost.innerHTML='<div class="stage-label">Stage 4 of 4 — Polish</div>'+toolHTML(kind,true,currentMeta);
+            wireTool(kind,currentMeta);
+            // Re-wire note: for list-based tools the polished re-render resets to seed items — that's intentional demo behaviour, state is in the tool itself
+            setTimeout(function(){
+              setStep(3,'done'); currentTool=kind;
+              var docTitle=document.querySelector('.doc b'); if(docTitle) docTitle.textContent=name;
+              canvasMeta.textContent='live · '+name+' · try it';
+              addMsg('bot','Done — your '+name+' is live on the canvas and it really works. Try it: '+(kind==='tip'?'change the bill and split.':kind==='password'?'hit Generate for a new password.':kind==='custom'||kind==='expense'?'add your own entries and watch the totals update.':kind==='decision'?'add options and tap “Pick one for me”.':'use the controls and see it update live.')+(connected?'\n\nWant something completely different? Describe it and I’ll build that next, billed to your OpenRouter account.':'\n\nWant another template? Pick one and it builds free. Anything beyond the templates will ask you to connect OpenRouter first.'));
+              building=false; sendBtn.disabled=false;
+            },750);
+          },950);
+        },950);
+      },950);
+    },650);
+  }
+
+  function send(){
+    var text=input.value.trim(); if(!text||building) return;
+    addMsg('user',text); input.value=''; input.style.height='auto';
+    runBuild(text);
+  }
+  sendBtn.addEventListener('click',send);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
+  input.addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,110)+'px'; });
+
+  document.querySelectorAll('[data-prompt]').forEach(function(b){
+    b.addEventListener('click',function(){ if(building) return; var p=b.getAttribute('data-prompt'); addMsg('user',p); runBuild(p); if(window.innerWidth<=900){ /* keep panel visible so they see progress */ } });
+  });
+
+  /* ---------- Voice ---------- */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, recog=null;
+  micBtn.addEventListener('click',function(){
+    if(!SR){ toast('Voice isn’t supported in this browser — typing works exactly the same.'); document.getElementById('voiceHint').textContent='Voice isn’t supported in this browser, so the mic can’t listen here — typing drives the same build.'; return; }
+    if(recog){ recog.stop(); return; }
+    recog=new SR(); recog.lang='en-US'; recog.interimResults=true;
+    var finalText='';
+    recog.onstart=function(){ micBtn.classList.add('listening'); micBtn.textContent='●'; };
+    recog.onresult=function(ev){ var interim=''; for(var i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal) finalText+=ev.results[i][0].transcript; else interim+=ev.results[i][0].transcript; } input.value=finalText+interim; };
+    recog.onend=function(){ micBtn.classList.remove('listening'); micBtn.textContent='🎙'; recog=null; if(finalText.trim()&&!building){ addMsg('user',finalText.trim()); input.value=''; runBuild(finalText.trim()); } };
+    recog.onerror=function(){ micBtn.classList.remove('listening'); micBtn.textContent='🎙'; recog=null; toast('Didn’t catch that — try again, or type it.'); };
+    try{ recog.start(); }catch(e){ recog=null; }
+  });
+})();
+</script>
+</body>
+</html>

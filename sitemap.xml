@@ -137,4 +137,20 @@
     <priority>0.9</priority>
   </url>
 
+  <!-- SimplerTools Empower (preview) -->
+  <url>
+    <loc>https://simplertools.net/empower</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- SimplerTools Empower — Build (preview) -->
+  <url>
+    <loc>https://simplertools.net/empower/build</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
 </urlset>
