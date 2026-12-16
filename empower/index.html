@@ -99,9 +99,10 @@
     #main .sec-head{ max-width:44rem; margin-bottom:28px; }
     #main .sec-head h2{ font-size:clamp(1.7rem,3.4vw,2.3rem); font-weight:800; margin:0; }
     #main .sec-head p{ margin-top:10px; color:var(--eink2); font-size:1.05rem; line-height:1.6; }
-    #main .features{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-    @media (max-width:920px){ #main .features{ grid-template-columns:repeat(2,1fr); } }
-    @media (max-width:580px){ #main .features{ grid-template-columns:1fr; } }
+    #main .features{ display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 4px 14px; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+    #main .features .feature{ flex:0 0 min(330px,84%); scroll-snap-align:start; }
+    #main .features.wide .feature{ flex:0 0 min(520px,92%); }
+    #main .swipe-hint{ font-size:.85rem; font-weight:700; color:var(--emuted); margin:2px 0 10px; }
     #main .feature{ background:var(--esurface); border:1px solid var(--eline); border-radius:var(--eradius); padding:22px; }
     #main .feature .ic{ width:42px; height:42px; border-radius:12px; background:var(--eteal-soft); display:grid; place-items:center; margin-bottom:14px; font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--eteal); font-size:.85rem; }
     #main .feature h3{ font-size:1.05rem; font-weight:800; margin:0 0 6px; }
@@ -129,8 +130,6 @@
     <div class="emp-wrap">
 
       <section class="emp-hero">
-        <img src="../simplertools-laptop-logo.svg" alt="SimplerTools Empower laptop" width="1000" height="750" style="display:block; width:min(300px,68vw); height:auto; margin:0 0 10px;">
-        <span class="path-chip"><span class="dot"></span> simplertools.net/empower</span>
         <p class="brand-line">SimplerTools <em>Empower</em></p>
         <h1>Your business, <span class="hl">everywhere it should be</span> online.</h1>
         <p class="lede">Empower is an AI-powered online presence service for small local businesses. We set up and look after the whole thing — your website, your Google presence, your social media, and your merchandise store — set up properly, linked together, and presented like a business people can trust. Not just a website. Your whole presence, handled.</p>
@@ -150,6 +149,7 @@
           <h2>What Empower covers</h2>
           <p>One connected presence, not four disconnected accounts. This is the same playbook we run for our own brands — a real website, active social profiles, and a store that sells — applied to your business.</p>
         </div>
+        <p class="swipe-hint">Swipe to see more &rarr;</p>
         <div class="features">
           <div class="feature">
             <div class="ic">01</div>
@@ -224,7 +224,8 @@
           <h2>Brands we manage</h2>
           <p>Empower isn't a pitch deck — it's the team and the system already running real brands, every week. These are two of the brands under Empower management right now.</p>
         </div>
-        <div class="features">
+        <p class="swipe-hint">Swipe to see more &rarr;</p>
+        <div class="features wide">
           <div class="feature">
             <div class="ic">C&amp;C</div>
             <p class="tag" style="margin-bottom:8px;">Lifestyle</p>
