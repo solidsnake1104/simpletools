@@ -210,6 +210,7 @@ SimplerTools.escapeHtml = function (value) {
       "</div>" +
       '<ul class="nav-list">' +
       '<li><a class="nav-link" href="' + base + 'index.html">Home Page</a></li>' +
+      '<li><a class="nav-link" data-category="empower" href="' + base + 'empower/"><span class="nav-dot"></span>Empower \u2014 Online Presence</a></li>' +
       "</ul>" +
       '<p class="nav-section-label">Tools</p>' +
       '<ul class="nav-list">' +
@@ -217,7 +218,7 @@ SimplerTools.escapeHtml = function (value) {
       "</ul>" +
       '<p class="nav-section-label">Site</p>' +
       '<ul class="nav-list">' +
-      navLinksHTML(SITE_LINKS, siteHref) +
+      navLinksHTML(SITE_LINKS.filter(function (i) { return i.slug !== "empower/"; }), siteHref) +
       "</ul>" +
       '<div class="nav-drawer-footer">' +
       '<div class="nav-theme-row">' +
