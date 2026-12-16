@@ -79,6 +79,17 @@
         --eshadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.6);
       }
     }
+    /* Theme toggle support: the site switch sets data-theme on <html>; these explicit rules override the OS-preference media query so light/dark are legible as chosen. */
+    html[data-theme="light"] #main{ --ebg:#F4F5F7; --esurface:#FFFFFF; --esurface2:#F8F9FA; --eink:#131720; --eink2:#3D4656; --emuted:#68707F; --eline:#DDE1E7; --eline2:#C6CCD6; --eorange:#E4571D; --eorange-dark:#C24312; --eorange-soft:#FDEEE6; --eteal:#0E7C6B; --eteal-soft:#E3F2EF; --eradius:18px; --eshadow:0 1px 2px rgba(19,23,32,.06),0 12px 32px -12px rgba(19,23,32,.18); }
+    html[data-theme="dark"] #main{
+        --ebg:#0E1116; --esurface:#171C24; --esurface2:#1C222C;
+        --eink:#EEF1F5; --eink2:#C3CBD6; --emuted:#8E99A9;
+        --eline:#2A313D; --eline2:#3A4352;
+        --eorange:#FF7A3C; --eorange-dark:#FF7A3C; --eorange-soft:#2E1D13;
+        --eteal:#3EC9B0; --eteal-soft:#122B27;
+        --eshadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.6);
+      }
+  
     #main .emp-wrap{ max-width:1120px; margin:0 auto; padding:0 20px; }
     #main h1, #main h2, #main h3{ font-family:"Archivo",system-ui,sans-serif; line-height:1.08; letter-spacing:-.02em; }
     #main .emp-hero{ padding:52px 0 8px; }
