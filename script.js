@@ -135,14 +135,16 @@ SimplerTools.escapeHtml = function (value) {
 
   // Two small per-page globals, set by an inline <script> before script.js
   // loads:
-  //   window.SITE_BASE     "" on root-level pages, "../" inside /tools/.
+  //   window.SITE_BASE     "" on root-level pages, "../" one level deep
+  //                        (/tools/, /empower/, any other subfolder).
   //   window.PAGE_TAGLINE  short line shown next to the logo in the header.
   var base = typeof window.SITE_BASE === "string" ? window.SITE_BASE : "";
   var tagline = typeof window.PAGE_TAGLINE === "string" ? window.PAGE_TAGLINE : "Simple tools that just work.";
-  var atRoot = base === "";
-
   function toolHref(slug) {
-    return atRoot ? "tools/" + slug : slug;
+    // Always go through SITE_BASE: tools live in /tools/ no matter which
+    // folder the current page is in. (Bare slug only worked from inside
+    // /tools/ itself and broke every tool link from /empower/.)
+    return base + "tools/" + slug;
   }
   function siteHref(slug) {
     return base + slug;
